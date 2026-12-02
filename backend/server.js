@@ -1,0 +1,49 @@
+const express = require('express');
+const cors = require('cors');
+require('dotenv').config();
+const pool = require('./config/db');
+const speciesRoutes = require('./routes/speciesRoutes');
+const userPlantRoutes = require('./routes/userPlantRoutes');
+const riskAlertRoutes = require('./routes/riskAlertRoutes');
+const wateringLogRoutes = require('./routes/wateringLogRoutes');
+const locationRoutes = require('./routes/locationRoutes');
+const diseaseRoutes = require('./routes/diseaseRoutes');
+const weatherSnapshotRoutes = require('./routes/weatherSnapshotRoutes');
+const diagnosisRoutes = require('./routes/diagnosisRoutes');
+const plantIdentificationRoutes = require('./routes/plantIdentificationRoutes');
+const speciesDiseaseRoutes = require('./routes/speciesDiseaseRoutes');
+const userRoutes = require('./routes/userRoutes');
+const errorHandler = require('./middleware/errorHandler');
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+app.get('/health', async (req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    res.json({ status: 'ok', database: process.env.DB_NAME || 'floraguard' });
+  } catch (err) {
+    console.error('Veritabanı sağlık kontrolü hatası:', err);
+    res.status(500).json({ status: 'error', message: 'Veritabanına bağlanılamadı.' });
+  }
+});
+
+app.use('/api/species', speciesRoutes);
+app.use('/api/plants', userPlantRoutes);
+app.use('/api/alerts', riskAlertRoutes);
+app.use('/api/locations', locationRoutes);
+app.use('/api/watering-logs', wateringLogRoutes);
+app.use('/api/diseases', diseaseRoutes);
+app.use('/api/weather', weatherSnapshotRoutes);
+app.use('/api/diagnoses', diagnosisRoutes);
+app.use('/api/identifications', plantIdentificationRoutes);
+app.use('/api/species-diseases', speciesDiseaseRoutes);
+app.use('/api/users', userRoutes);
+
+app.use(errorHandler);
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`Sunucu http://localhost:${PORT} adresinde çalışıyor`);
+});

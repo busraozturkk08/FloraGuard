@@ -1,0 +1,56 @@
+const wateringLogRepository = require('../repositories/wateringLogRepository');
+
+function validateId(id) {
+  const numericId = Number(id);
+  if (!Number.isInteger(numericId) || numericId <= 0) {
+    const err = new Error('Geçersiz sulama kaydı ID değeri.');
+    err.statusCode = 400;
+    throw err;
+  }
+  return numericId;
+}
+
+async function getAllWateringLogs() {
+  return wateringLogRepository.findAllWateringLogs();
+}
+
+async function getWateringLogById(id) {
+  const numericId = validateId(id);
+  const log = await wateringLogRepository.findWateringLogById(numericId);
+  if (!log) {
+    const err = new Error('Sulama kaydı bulunamadı.');
+    err.statusCode = 404;
+    throw err;
+  }
+  return log;
+}
+
+async function addWateringLog(payload) {
+  const userPlantId = Number(payload.user_plant_id);
+  const amountMl = Number(payload.amount_ml);
+
+  if (!Number.isInteger(userPlantId) || userPlantId <= 0) {
+    const err = new Error('Geçerli bir user_plant_id girilmelidir.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  if (!Number.isInteger(amountMl) || amountMl <= 0) {
+    const err = new Error('Geçerli bir su miktarı (amount_ml) girilmelidir.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  return wateringLogRepository.createWateringLog({
+    user_plant_id: userPlantId,
+    watered_at: payload.watered_at,
+    amount_ml: amountMl,
+    note: typeof payload.note === 'string' ? payload.note.trim() : null,
+  });
+}
+
+module.exports = {
+  getAllWateringLogs,
+  getWateringLogById,
+  addWateringLog,
+};
