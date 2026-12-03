@@ -32,5 +32,25 @@ VALUES
 
 
 
-SELECT COUNT(*) FROM species;s
+SELECT COUNT(*) FROM species;
+
+
+INSERT INTO species
+    (common_name, scientific_name, watering_interval_days, light_need, min_temp_c, care_notes, habitat)
+VALUES
+('Gül', 'Rosa', 3, 'high', -15, 'Sabah sula, yaprakları ıslatma. Mantar hastalıklarına yatkındır.', 'outdoor'),
+('Lavanta', 'Lavandula angustifolia', 10, 'high', -10, 'Kurak sever, fazla su kökünü çürütür.', 'outdoor'),
+('Begonvil', 'Bougainvillea glabra', 5, 'high', 5, 'Don almamalı. Kuru dönemde çiçek açar, az sula.', 'outdoor'),
+('Ortanca', 'Hydrangea macrophylla', 3, 'medium', -10, 'Toprağı sürekli nemli tutar. Yarı gölgeyi sever.', 'outdoor'),
+('Petunya', 'Petunia hybrida', 2, 'high', 2, 'Sıcakta hızlı kurur. Solan çiçekleri ayıkla.', 'outdoor'),
+('Sardunya', 'Pelargonium hortorum', 5, 'high', 3, 'Üstü kuruyunca sula. Kışın içeri alınabilir.', 'both'),
+('Kasımpatı', 'Chrysanthemum morifolium', 4, 'high', -5, 'Sonbaharda çiçek açar. Yaprak hastalıklarına dikkat.', 'outdoor'),
+('Lale', 'Tulipa gesneriana', 7, 'high', -20, 'Soğanı sonbaharda dikilir. Çiçeklenme sonrası su azaltılır.', 'outdoor'),
+('Menekşe', 'Viola odorata', 4, 'medium', -10, 'Yarı gölge sever, toprağı hafif nemli tut.', 'outdoor'),
+('Yasemin', 'Jasminum officinale', 5, 'high', -5, 'Tırmanıcıdır, destek ister. Yaz boyunca düzenli sula.', 'outdoor');
+
+
+
+
+SELECT COUNT(*) FROM species;
 
