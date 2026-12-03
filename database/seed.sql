@@ -54,3 +54,22 @@ VALUES
 
 SELECT COUNT(*) FROM species;
 
+
+INSERT INTO species
+    (common_name, scientific_name, watering_interval_days, light_need, min_temp_c, care_notes, habitat)
+VALUES
+('Domates', 'Solanum lycopersicum', 2, 'high', 5, 'Düzenli sula, yaprakları ıslatma. Mildiyö ve yaprak yanıklığına yatkındır.', 'outdoor'),
+('Biber', 'Capsicum annuum', 3, 'high', 8, 'Sıcak sever, 10 derecenin altında gelişimi durur.', 'outdoor'),
+('Salatalık', 'Cucumis sativus', 2, 'high', 8, 'Bol su ister, tırmanması için destek ver.', 'outdoor'),
+('Patlıcan', 'Solanum melongena', 3, 'high', 10, 'Sıcak ve güneşli yer ister, soğuğa çok hassastır.', 'outdoor'),
+('Marul', 'Lactuca sativa', 2, 'medium', 0, 'Serin havayı sever, sıcakta çiçeğe kalkar.', 'outdoor'),
+('Çilek', 'Fragaria ananassa', 3, 'high', -10, 'Meyveleri toprağa değmesin. Gri küfe yatkındır.', 'both'),
+('Limon', 'Citrus limon', 7, 'high', 2, 'Don almamalı, kışın içeri alınabilir. Saksıda da yetişir.', 'both'),
+('Kabak', 'Cucurbita pepo', 3, 'high', 8, 'Geniş alan ister. Külleme hastalığına yatkındır.', 'outdoor'),
+('Turp', 'Raphanus sativus', 2, 'medium', 0, 'Hızlı büyür, toprak kurursa acılaşır.', 'outdoor'),
+('Fasulye', 'Phaseolus vulgaris', 3, 'high', 8, 'Don almamalı. Tırmanıcı çeşitlerde destek gerekir.', 'outdoor');
+
+SELECT COUNT(*) FROM species;
+
+
+
