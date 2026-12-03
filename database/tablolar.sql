@@ -1,5 +1,6 @@
 -- ============================================
 -- FloraGuard tablolar.sql
+-- Sadece boş veritabanında çalıştır (DROP içerir)
 -- ============================================
 
 -- Temizlik (sadece geliştirme aşamasında)
@@ -71,10 +72,15 @@ CREATE TABLE diseases (
     symptoms          TEXT NOT NULL,
     treatment         TEXT NOT NULL,
     risk_min_humidity INT CHECK (risk_min_humidity BETWEEN 0 AND 100),
+    risk_max_humidity INT CHECK (risk_max_humidity BETWEEN 0 AND 100),
     risk_min_temp_c   INT,
     risk_max_temp_c   INT,
-    CHECK (risk_max_temp_c IS NULL OR risk_min_temp_c IS NULL
-           OR risk_max_temp_c >= risk_min_temp_c)
+    CONSTRAINT diseases_temp_range_check
+        CHECK (risk_max_temp_c IS NULL OR risk_min_temp_c IS NULL
+               OR risk_max_temp_c >= risk_min_temp_c),
+    CONSTRAINT diseases_humidity_range_check
+        CHECK (risk_min_humidity IS NULL OR risk_max_humidity IS NULL
+               OR risk_max_humidity >= risk_min_humidity)
 );
 
 -- ===== 7. species_diseases (çoktan çoğa) =====
@@ -130,6 +136,3 @@ CREATE TABLE risk_alerts (
     is_read             BOOLEAN NOT NULL DEFAULT FALSE,
     created_at          TIMESTAMP NOT NULL DEFAULT NOW()
 );
-
-
-
