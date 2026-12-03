@@ -1,3 +1,6 @@
+-- ============================================
+-- FloraGuard tablolar.sql
+-- ============================================
 
 -- Temizlik (sadece geliştirme aşamasında)
 DROP TABLE IF EXISTS risk_alerts, diagnoses, weather_snapshots,
@@ -35,7 +38,9 @@ CREATE TABLE species (
     light_need             VARCHAR(10) NOT NULL
                            CHECK (light_need IN ('low', 'medium', 'high')),
     min_temp_c             INT,
-    care_notes             TEXT
+    care_notes             TEXT,
+    habitat                VARCHAR(10) NOT NULL DEFAULT 'indoor'
+                           CHECK (habitat IN ('indoor', 'outdoor', 'both'))
 );
 
 -- ===== 4. user_plants =====
@@ -61,10 +66,10 @@ CREATE TABLE watering_logs (
 
 -- ===== 6. diseases =====
 CREATE TABLE diseases (
-    id              INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name            VARCHAR(100) NOT NULL UNIQUE,
-    symptoms        TEXT NOT NULL,
-    treatment       TEXT NOT NULL,
+    id                INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name              VARCHAR(100) NOT NULL UNIQUE,
+    symptoms          TEXT NOT NULL,
+    treatment         TEXT NOT NULL,
     risk_min_humidity INT CHECK (risk_min_humidity BETWEEN 0 AND 100),
     risk_min_temp_c   INT,
     risk_max_temp_c   INT,
@@ -125,3 +130,6 @@ CREATE TABLE risk_alerts (
     is_read             BOOLEAN NOT NULL DEFAULT FALSE,
     created_at          TIMESTAMP NOT NULL DEFAULT NOW()
 );
+
+
+
