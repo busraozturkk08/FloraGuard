@@ -163,3 +163,98 @@ FROM (VALUES
 ) AS v(species_name, disease_name)
 JOIN species  s ON s.common_name = v.species_name
 JOIN diseases d ON d.name        = v.disease_name;
+
+
+-- =====================================================
+-- TEST VERİSİ (kullanıcılar, alanlar, bitkiler, sulama, hava)
+-- Tüm test kullanıcılarının şifresi: Test1234
+-- =====================================================
+
+-- 1) Kullanıcılar (4 adet: 1 admin, 3 normal)
+INSERT INTO users (full_name, email, password_hash, role) VALUES
+('Admin Kullanıcı', 'admin@floraguard.com', '$2a$10$CJ3OGvr7SEqcvVaYWN8CEe3zPfXC84WcOkRGyfmIgQZ17T885XZ0q', 'admin'),
+('Ayşe Yılmaz',     'ayse@example.com',     '$2a$10$CJ3OGvr7SEqcvVaYWN8CEe3zPfXC84WcOkRGyfmIgQZ17T885XZ0q', 'user'),
+('Mehmet Demir',    'mehmet@example.com',   '$2a$10$CJ3OGvr7SEqcvVaYWN8CEe3zPfXC84WcOkRGyfmIgQZ17T885XZ0q', 'user'),
+('Zeynep Kaya',     'zeynep@example.com',   '$2a$10$CJ3OGvr7SEqcvVaYWN8CEe3zPfXC84WcOkRGyfmIgQZ17T885XZ0q', 'user');
+
+-- 2) Alanlar (8 adet)
+INSERT INTO locations (user_id, name, location_type, city)
+SELECT u.id, v.name, v.location_type, v.city
+FROM (VALUES
+  ('ayse@example.com',     'Ayşe - Salon',            'indoor',  'İstanbul'),
+  ('ayse@example.com',     'Ayşe - Balkon',           'outdoor', 'İstanbul'),
+  ('mehmet@example.com',   'Mehmet - Çalışma Odası',  'indoor',  'Ankara'),
+  ('mehmet@example.com',   'Mehmet - Bahçe',          'outdoor', 'Ankara'),
+  ('zeynep@example.com',   'Zeynep - Oturma Odası',   'indoor',  'İzmir'),
+  ('zeynep@example.com',   'Zeynep - Sebze Bahçesi',  'outdoor', 'İzmir'),
+  ('zeynep@example.com',   'Zeynep - Teras',          'outdoor', 'İzmir'),
+  ('admin@floraguard.com', 'Admin - Ofis',            'indoor',  'İstanbul')
+) AS v(email, name, location_type, city)
+JOIN users u ON u.email = v.email;
+
+-- 3) Kullanıcı bitkileri (12 adet)
+-- species_id: 1-10 ev, 11-20 sukulent, 21-30 bahçe çiçeği, 31-40 sebze/meyve, 41-50 aromatik
+INSERT INTO user_plants (location_id, species_id, nickname, planted_at, last_watered_at)
+SELECT l.id, s.id, v.nickname,
+       CURRENT_DATE - (v.planted_days_ago * INTERVAL '1 day'),
+       NOW() - (v.watered_days_ago * INTERVAL '1 day')
+FROM (VALUES
+  ('Ayşe - Salon',           1, 'Salon Bitkim',     120, 3),
+  ('Ayşe - Salon',           2, 'Köşe Yeşili',       90, 5),
+  ('Ayşe - Balkon',         41, 'Fesleğenim',        40, 1),
+  ('Mehmet - Çalışma Odası',11, 'Masa Kaktüsü',     200, 10),
+  ('Mehmet - Bahçe',        21, 'Bahçe Gülü',       300, 2),
+  ('Mehmet - Bahçe',        22, 'Sarı Çiçek',       150, 4),
+  ('Zeynep - Oturma Odası',  3, 'Oturma Odası Bitkisi', 60, 6),
+  ('Zeynep - Sebze Bahçesi',31, 'Domateslerim',      70, 1),
+  ('Zeynep - Sebze Bahçesi',32, 'Biberlerim',        65, 2),
+  ('Zeynep - Teras',        42, 'Nanem',             30, 2),
+  ('Admin - Ofis',          12, 'Ofis Sukulenti',   100, 8),
+  ('Ayşe - Balkon',         43, 'Kekiğim',           50, 4)
+) AS v(location_name, species_id, nickname, planted_days_ago, watered_days_ago)
+JOIN locations l ON l.name = v.location_name
+JOIN species   s ON s.id   = v.species_id;
+
+-- 4) Sulama kayıtları (24 adet, her bitkiye 2)
+INSERT INTO watering_logs (user_plant_id, watered_at, amount_ml, note)
+SELECT up.id, NOW() - (v.days_ago * INTERVAL '1 day'), v.amount_ml, v.note
+FROM (VALUES
+  ('Salon Bitkim',      3, 250, 'Normal sulama'),
+  ('Salon Bitkim',     10, 250, NULL),
+  ('Köşe Yeşili',       5, 200, NULL),
+  ('Köşe Yeşili',      12, 200, 'Yapraklar biraz solgundu'),
+  ('Fesleğenim',        1, 150, NULL),
+  ('Fesleğenim',        3, 150, 'Sabah sulandı'),
+  ('Masa Kaktüsü',     10,  50, 'Az su verildi'),
+  ('Masa Kaktüsü',     30,  50, NULL),
+  ('Bahçe Gülü',        2, 500, NULL),
+  ('Bahçe Gülü',        5, 500, 'Yağmur yoktu'),
+  ('Sarı Çiçek',        4, 400, NULL),
+  ('Sarı Çiçek',        9, 400, NULL),
+  ('Oturma Odası Bitkisi', 6, 300, NULL),
+  ('Oturma Odası Bitkisi',13, 300, 'Toprak kuruydu'),
+  ('Domateslerim',      1, 800, 'Akşam sulandı'),
+  ('Domateslerim',      3, 800, NULL),
+  ('Biberlerim',        2, 600, NULL),
+  ('Biberlerim',        5, 600, NULL),
+  ('Nanem',             2, 200, NULL),
+  ('Nanem',             4, 200, 'Sıcak hava, sık sulandı'),
+  ('Ofis Sukulenti',    8,  60, NULL),
+  ('Ofis Sukulenti',   25,  60, NULL),
+  ('Kekiğim',           4, 100, NULL),
+  ('Kekiğim',          11, 100, NULL)
+) AS v(nickname, days_ago, amount_ml, note)
+JOIN user_plants up ON up.nickname = v.nickname;
+
+-- 5) Hava durumu kayıtları (10 adet; bazıları bilerek riskli)
+INSERT INTO weather_snapshots (city, temperature_c, humidity, rain_mm, fetched_at) VALUES
+('İstanbul', 22.0, 85, 2.5, NOW() - INTERVAL '1 hour'),
+('İstanbul', 18.5, 78, 0.0, NOW() - INTERVAL '1 day'),
+('İstanbul', 25.0, 60, 0.0, NOW() - INTERVAL '2 days'),
+('Ankara',   -3.0, 55, 0.0, NOW() - INTERVAL '1 hour'),
+('Ankara',    4.0, 65, 1.2, NOW() - INTERVAL '1 day'),
+('Ankara',   12.0, 45, 0.0, NOW() - INTERVAL '2 days'),
+('İzmir',    28.0, 40, 0.0, NOW() - INTERVAL '1 hour'),
+('İzmir',    24.0, 82, 4.0, NOW() - INTERVAL '1 day'),
+('İzmir',    20.0, 70, 0.0, NOW() - INTERVAL '2 days'),
+('İzmir',    30.5, 35, 0.0, NOW() - INTERVAL '3 days');
