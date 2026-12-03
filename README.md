@@ -16,3 +16,5 @@ cd backend
 npm install
 
 *(Not: `npm install` doğrudan `backend/package.json` içindeki `dependencies` ve `devDependencies` alanlarını okuyarak `express`, `pg`, `dotenv`, `bcryptjs`, `jsonwebtoken`, `cors` ve `nodemon` paketlerinin tamamını tek seferde kurar.)*
+
+Backend klasöründeki .env.example dosyasının bir kopyasını oluşturup adını .env yapın ve kendi PostgreSQL şifreniz ile JWT_SECRET değerinizi girin.
