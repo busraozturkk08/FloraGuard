@@ -72,4 +72,24 @@ VALUES
 SELECT COUNT(*) FROM species;
 
 
+INSERT INTO species
+    (common_name, scientific_name, watering_interval_days, light_need, min_temp_c, care_notes, habitat)
+VALUES
+('Nane', 'Mentha spicata', 3, 'medium', -15, 'Hızlı yayılır, saksıda tutmak daha kolaydır. Toprağı nemli sever.', 'both'),
+('Fesleğen', 'Ocimum basilicum', 2, 'high', 10, 'Soğuğa çok hassastır. Çiçek tomurcuklarını kopar, yaprak verimi artar.', 'both'),
+('Biberiye', 'Salvia rosmarinus', 10, 'high', -5, 'Kurak sever, fazla su kökünü çürütür.', 'both'),
+('Kekik', 'Thymus vulgaris', 10, 'high', -15, 'Az su ve bol güneş ister. Kireçli toprağı sever.', 'both'),
+('Maydanoz', 'Petroselinum crispum', 3, 'medium', -5, 'Toprağı nemli tut. Tohumu geç çimlenir.', 'both'),
+('Dereotu', 'Anethum graveolens', 3, 'high', 0, 'Yerinden oynatılmayı sevmez, doğrudan tohumla ekilir.', 'outdoor'),
+('Adaçayı', 'Salvia officinalis', 7, 'high', -10, 'Kurak sever, iyi drenaj ister.', 'both'),
+('Melisa', 'Melissa officinalis', 4, 'medium', -10, 'Yarı gölgede de yetişir. Hızlı yayılır.', 'both'),
+('Aloe Arborescens', 'Aloe arborescens', 14, 'high', 0, 'Aloe veradan dayanıklıdır, dışarıda da yaşar.', 'both'),
+('Zeytin', 'Olea europaea', 14, 'high', -5, 'Kuraklığa dayanıklıdır. Saksıda ve bahçede yetişir.', 'both');
+
+SELECT COUNT(*) FROM species;
+
+SELECT habitat, COUNT(*) FROM species GROUP BY habitat;
+
+
+
 
