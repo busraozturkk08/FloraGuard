@@ -1,3 +1,10 @@
+-- ============================================
+-- FloraGuard seed.sql
+-- Sıra: species -> diseases -> species_diseases
+-- Sadece tablolar.sql çalıştırıldıktan sonra, BOŞ veritabanında çalıştır
+-- ============================================
+
+-- ===== species (1-10: ev bitkileri) =====
 INSERT INTO species
     (common_name, scientific_name, watering_interval_days, light_need, min_temp_c, care_notes, habitat)
 VALUES
@@ -12,10 +19,7 @@ VALUES
 ('Zamioculcas', 'Zamioculcas zamiifolia', 14, 'low', 10, 'Kalın kökleri su depolar, az sula.', 'indoor'),
 ('Kauçuk Bitkisi', 'Ficus elastica', 7, 'medium', 10, 'Yapraklarını silerek parlak tut.', 'indoor');
 
-
-SELECT id, common_name, watering_interval_days, habitat FROM species;
-
-
+-- ===== species (11-20: sukulent ve kaktüs) =====
 INSERT INTO species
     (common_name, scientific_name, watering_interval_days, light_need, min_temp_c, care_notes, habitat)
 VALUES
@@ -30,11 +34,7 @@ VALUES
 ('Dracaena', 'Dracaena marginata', 7, 'medium', 10, 'Florür ve klora hassastır, bekletilmiş su kullan.', 'indoor'),
 ('Kalanşo', 'Kalanchoe blossfeldiana', 10, 'high', 10, 'Az sulama, bol ışık ister. Kış başında çiçek açar.', 'indoor');
 
-
-
-SELECT COUNT(*) FROM species;
-
-
+-- ===== species (21-30: bahçe çiçekleri) =====
 INSERT INTO species
     (common_name, scientific_name, watering_interval_days, light_need, min_temp_c, care_notes, habitat)
 VALUES
@@ -49,12 +49,7 @@ VALUES
 ('Menekşe', 'Viola odorata', 4, 'medium', -10, 'Yarı gölge sever, toprağı hafif nemli tut.', 'outdoor'),
 ('Yasemin', 'Jasminum officinale', 5, 'high', -5, 'Tırmanıcıdır, destek ister. Yaz boyunca düzenli sula.', 'outdoor');
 
-
-
-
-SELECT COUNT(*) FROM species;
-
-
+-- ===== species (31-40: sebze ve meyve) =====
 INSERT INTO species
     (common_name, scientific_name, watering_interval_days, light_need, min_temp_c, care_notes, habitat)
 VALUES
@@ -69,9 +64,7 @@ VALUES
 ('Turp', 'Raphanus sativus', 2, 'medium', 0, 'Hızlı büyür, toprak kurursa acılaşır.', 'outdoor'),
 ('Fasulye', 'Phaseolus vulgaris', 3, 'high', 8, 'Don almamalı. Tırmanıcı çeşitlerde destek gerekir.', 'outdoor');
 
-SELECT COUNT(*) FROM species;
-
-
+-- ===== species (41-50: aromatik otlar ve diğerleri) =====
 INSERT INTO species
     (common_name, scientific_name, watering_interval_days, light_need, min_temp_c, care_notes, habitat)
 VALUES
@@ -86,11 +79,7 @@ VALUES
 ('Aloe Arborescens', 'Aloe arborescens', 14, 'high', 0, 'Aloe veradan dayanıklıdır, dışarıda da yaşar.', 'both'),
 ('Zeytin', 'Olea europaea', 14, 'high', -5, 'Kuraklığa dayanıklıdır. Saksıda ve bahçede yetişir.', 'both');
 
-SELECT COUNT(*) FROM species;
-
-SELECT habitat, COUNT(*) FROM species GROUP BY habitat;
-
-
+-- ===== diseases (14 hastalık) =====
 INSERT INTO diseases
     (name, symptoms, treatment, risk_min_humidity, risk_max_humidity, risk_min_temp_c, risk_max_temp_c)
 VALUES
@@ -109,5 +98,68 @@ VALUES
 ('Kabuklu Bit', 'Dal ve yaprakta kabuk benzeri kahverengi kabarcıklar ve yapışkan tabaka olur.', 'Fırça ile temizle, bahçe yağı veya sabunlu su uygula. Ağır istilada insektisit kullan.', 40, 80, 18, 32),
 ('Zeytin Halkalı Leke', 'Zeytin yapraklarında sarı halkalı koyu lekeler ve yaprak dökümü görülür.', 'Hasta yaprakları topla, sonbahar ve ilkbaharda bakırlı ilaçlama yap.', 80, 100, 10, 20);
 
+-- ===== species_diseases (1. parça: ev bitkileri ve sukulentler) =====
+INSERT INTO species_diseases (species_id, disease_id)
+SELECT s.id, d.id
+FROM (VALUES
+    ('Orkide', 'Kök Çürümesi'), ('Orkide', 'Unlu Bit'), ('Orkide', 'Kırmızı Örümcek'),
+    ('Monstera', 'Kök Çürümesi'), ('Monstera', 'Unlu Bit'), ('Monstera', 'Kırmızı Örümcek'),
+    ('Ficus', 'Kabuklu Bit'), ('Ficus', 'Yaprak Lekesi'), ('Ficus', 'Kök Çürümesi'),
+    ('Barış Çiçeği', 'Kök Çürümesi'), ('Barış Çiçeği', 'Unlu Bit'), ('Barış Çiçeği', 'Kırmızı Örümcek'),
+    ('Aloe Vera', 'Kök Çürümesi'), ('Aloe Vera', 'Unlu Bit'),
+    ('Kaktüs', 'Kök Çürümesi'), ('Kaktüs', 'Unlu Bit'),
+    ('Pothos', 'Kök Çürümesi'), ('Pothos', 'Unlu Bit'), ('Pothos', 'Kırmızı Örümcek'),
+    ('Yılan Bitkisi', 'Kök Çürümesi'), ('Yılan Bitkisi', 'Unlu Bit'),
+    ('Zamioculcas', 'Kök Çürümesi'), ('Zamioculcas', 'Unlu Bit'),
+    ('Kauçuk Bitkisi', 'Kabuklu Bit'), ('Kauçuk Bitkisi', 'Yaprak Lekesi'), ('Kauçuk Bitkisi', 'Kök Çürümesi'),
+    ('Echeveria', 'Kök Çürümesi'), ('Echeveria', 'Unlu Bit'),
+    ('Jade Bitkisi', 'Kök Çürümesi'), ('Jade Bitkisi', 'Unlu Bit'),
+    ('Haworthia', 'Kök Çürümesi'), ('Haworthia', 'Unlu Bit'),
+    ('Sedum', 'Kök Çürümesi'), ('Sedum', 'Unlu Bit'),
+    ('Ay Kaktüsü', 'Kök Çürümesi'), ('Ay Kaktüsü', 'Unlu Bit'),
+    ('Opuntia', 'Kök Çürümesi'), ('Opuntia', 'Unlu Bit'),
+    ('Agave', 'Kök Çürümesi'), ('Agave', 'Unlu Bit'),
+    ('Lithops', 'Kök Çürümesi'), ('Lithops', 'Unlu Bit'),
+    ('Dracaena', 'Kök Çürümesi'), ('Dracaena', 'Unlu Bit'), ('Dracaena', 'Kırmızı Örümcek'),
+    ('Kalanşo', 'Kök Çürümesi'), ('Kalanşo', 'Unlu Bit'),
+    ('Aloe Arborescens', 'Kök Çürümesi'), ('Aloe Arborescens', 'Unlu Bit'),
+    ('Yasemin', 'Kabuklu Bit'), ('Yasemin', 'Yaprak Lekesi'), ('Yasemin', 'Kök Çürümesi'),
+    ('Sardunya', 'Beyaz Sinek'), ('Sardunya', 'Gri Küf'), ('Sardunya', 'Pas Hastalığı')
+) AS v(species_name, disease_name)
+JOIN species  s ON s.common_name = v.species_name
+JOIN diseases d ON d.name        = v.disease_name;
 
-SELECT COUNT(*) FROM diseases;
+-- ===== species_diseases (2. parça: bahçe, sebze, meyve ve otlar) =====
+INSERT INTO species_diseases (species_id, disease_id)
+SELECT s.id, d.id
+FROM (VALUES
+    ('Gül', 'Külleme'), ('Gül', 'Pas Hastalığı'), ('Gül', 'Yaprak Lekesi'), ('Gül', 'Gri Küf'), ('Gül', 'Yaprak Biti'),
+    ('Lavanta', 'Kök Çürümesi'), ('Lavanta', 'Külleme'),
+    ('Begonvil', 'Beyaz Sinek'), ('Begonvil', 'Yaprak Biti'), ('Begonvil', 'Kök Çürümesi'),
+    ('Ortanca', 'Külleme'), ('Ortanca', 'Gri Küf'), ('Ortanca', 'Yaprak Lekesi'),
+    ('Petunya', 'Gri Küf'), ('Petunya', 'Beyaz Sinek'), ('Petunya', 'Yaprak Biti'),
+    ('Kasımpatı', 'Külleme'), ('Kasımpatı', 'Pas Hastalığı'), ('Kasımpatı', 'Yaprak Biti'),
+    ('Lale', 'Gri Küf'), ('Lale', 'Fusarium Solgunluğu'),
+    ('Menekşe', 'Yaprak Lekesi'), ('Menekşe', 'Gri Küf'), ('Menekşe', 'Kök Çürümesi'),
+    ('Domates', 'Yaprak Yanıklığı'), ('Domates', 'Beyaz Sinek'), ('Domates', 'Fusarium Solgunluğu'), ('Domates', 'Yaprak Biti'),
+    ('Biber', 'Yaprak Yanıklığı'), ('Biber', 'Beyaz Sinek'), ('Biber', 'Yaprak Biti'),
+    ('Salatalık', 'Külleme'), ('Salatalık', 'Mildiyö'), ('Salatalık', 'Kırmızı Örümcek'),
+    ('Patlıcan', 'Fusarium Solgunluğu'), ('Patlıcan', 'Beyaz Sinek'), ('Patlıcan', 'Kırmızı Örümcek'),
+    ('Marul', 'Mildiyö'), ('Marul', 'Gri Küf'), ('Marul', 'Yaprak Biti'),
+    ('Çilek', 'Gri Küf'), ('Çilek', 'Külleme'), ('Çilek', 'Yaprak Lekesi'),
+    ('Limon', 'Kabuklu Bit'), ('Limon', 'Yaprak Biti'), ('Limon', 'Kök Çürümesi'),
+    ('Kabak', 'Külleme'), ('Kabak', 'Mildiyö'), ('Kabak', 'Kırmızı Örümcek'),
+    ('Turp', 'Mildiyö'), ('Turp', 'Yaprak Biti'),
+    ('Fasulye', 'Pas Hastalığı'), ('Fasulye', 'Mildiyö'), ('Fasulye', 'Yaprak Biti'),
+    ('Nane', 'Pas Hastalığı'), ('Nane', 'Külleme'), ('Nane', 'Yaprak Lekesi'),
+    ('Fesleğen', 'Fusarium Solgunluğu'), ('Fesleğen', 'Mildiyö'), ('Fesleğen', 'Yaprak Biti'),
+    ('Biberiye', 'Kök Çürümesi'), ('Biberiye', 'Külleme'),
+    ('Kekik', 'Kök Çürümesi'), ('Kekik', 'Külleme'),
+    ('Maydanoz', 'Yaprak Lekesi'), ('Maydanoz', 'Külleme'), ('Maydanoz', 'Yaprak Biti'),
+    ('Dereotu', 'Külleme'), ('Dereotu', 'Yaprak Biti'),
+    ('Adaçayı', 'Kök Çürümesi'), ('Adaçayı', 'Külleme'),
+    ('Melisa', 'Pas Hastalığı'), ('Melisa', 'Külleme'),
+    ('Zeytin', 'Zeytin Halkalı Leke'), ('Zeytin', 'Kabuklu Bit'), ('Zeytin', 'Yaprak Biti')
+) AS v(species_name, disease_name)
+JOIN species  s ON s.common_name = v.species_name
+JOIN diseases d ON d.name        = v.disease_name;
