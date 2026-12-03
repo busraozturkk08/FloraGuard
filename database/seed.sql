@@ -91,5 +91,23 @@ SELECT COUNT(*) FROM species;
 SELECT habitat, COUNT(*) FROM species GROUP BY habitat;
 
 
+INSERT INTO diseases
+    (name, symptoms, treatment, risk_min_humidity, risk_max_humidity, risk_min_temp_c, risk_max_temp_c)
+VALUES
+('Külleme', 'Yaprakların üstünde beyaz, unumsu tabaka oluşur.', 'Hasta yaprakları kopar, havalandırmayı artır. Kükürt veya potasyum bikarbonat bazlı fungisit uygula.', 40, 80, 15, 28),
+('Mildiyö', 'Yaprağın üstünde sarı lekeler, altında gri-mor küf görülür.', 'Hasta yaprakları uzaklaştır, yaprakları ıslatmadan sula. Bakır bazlı fungisit uygula.', 85, 100, 10, 24),
+('Gri Küf', 'Çiçek, meyve ve yapraklarda gri tüylü küf oluşur.', 'Etkilenen kısımları kes ve at. Ortamı havalandır, fazla nemi azalt. Uygun fungisit kullan.', 85, 100, 10, 22),
+('Kök Çürümesi', 'Yapraklar sararır ve solar, kökler kahverengi ve yumuşak olur.', 'Sulamayı azalt, saksıyı drenajlı toprağa al, çürük kökleri kes. Ağır vakada bitki kurtarılamayabilir.', 70, 100, 10, 30),
+('Yaprak Lekesi', 'Yapraklarda kahverengi veya siyah, çevresi sarı leke oluşur.', 'Lekeli yaprakları topla, üstten sulamayı bırak. Bakır bazlı preparat uygula.', 80, 100, 18, 30),
+('Pas Hastalığı', 'Yaprak altında turuncu-kahverengi toz kümeleri çıkar.', 'Hasta yaprakları imha et, yaprak ıslaklığını azalt. Fungisit uygula.', 80, 100, 15, 25),
+('Yaprak Yanıklığı', 'Yapraklarda koyu, su emmiş görünümlü lekeler hızla yayılır.', 'Hasta bitkileri uzaklaştır, yağmurlu havada koruma uygula. Bakır bazlı fungisit kullan.', 90, 100, 10, 22),
+('Kırmızı Örümcek', 'Yapraklarda ince ağ, küçük sarı noktalar ve kuruma görülür.', 'Yaprakları suyla yıka, nemi artır. Sabunlu su veya akarisit uygula.', 0, 50, 27, 40),
+('Yaprak Biti', 'Taze sürgünlerde küçük yeşil-siyah böcekler, yapraklarda kıvrılma ve yapışkan tabaka olur.', 'Basınçlı su veya sabunlu su ile temizle. Gerekirse sistemik insektisit kullan.', 40, 80, 18, 28),
+('Unlu Bit', 'Yaprak koltuklarında pamuğa benzer beyaz kümeler olur.', 'Alkollü pamukla temizle, sabunlu su uygula. Bitkiyi diğerlerinden ayır.', 50, 80, 20, 32),
+('Beyaz Sinek', 'Yaprak altında küçük beyaz uçuşan sinekler, yaprakta sararma görülür.', 'Sarı yapışkan tuzak kullan, yaprak altlarını yıka. Gerekirse insektisit uygula.', 50, 85, 21, 32),
+('Fusarium Solgunluğu', 'Alt yapraklardan başlayan sararma ve solma, kesilen gövdede kahverengi damarlar görülür.', 'Hasta bitkiyi sök ve at. Aynı toprağa tekrar dikme, dayanıklı çeşit seç.', 60, 100, 25, 32),
+('Kabuklu Bit', 'Dal ve yaprakta kabuk benzeri kahverengi kabarcıklar ve yapışkan tabaka olur.', 'Fırça ile temizle, bahçe yağı veya sabunlu su uygula. Ağır istilada insektisit kullan.', 40, 80, 18, 32),
+('Zeytin Halkalı Leke', 'Zeytin yapraklarında sarı halkalı koyu lekeler ve yaprak dökümü görülür.', 'Hasta yaprakları topla, sonbahar ve ilkbaharda bakırlı ilaçlama yap.', 80, 100, 10, 20);
 
 
+SELECT COUNT(*) FROM diseases;
