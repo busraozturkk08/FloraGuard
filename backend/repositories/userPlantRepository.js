@@ -78,6 +78,8 @@ async function findPlantsNeedingWater(userId) {
       v.species_name,
       v.watering_interval_days,
       v.location_name,
+      v.location_type,
+      v.habitat,
       v.city,
       v.last_watered_at
     FROM fn_plants_needing_water($1) f
@@ -99,10 +101,22 @@ async function findUserPlantOwnerId(userPlantId) {
   return rows[0] ? Number(rows[0].user_id) : null;
 }
 
+async function findUserPlantIdsByUserId(userId) {
+  const query = `
+    SELECT up.id AS user_plant_id
+    FROM user_plants up
+    INNER JOIN locations l ON l.id = up.location_id
+    WHERE l.user_id = $1
+  `;
+  const { rows } = await pool.query(query, [userId]);
+  return rows.map((row) => Number(row.user_plant_id));
+}
+
 module.exports = {
   findAllUserPlants,
   findUserPlantById,
   createUserPlant,
   findPlantsNeedingWater,
   findUserPlantOwnerId,
+  findUserPlantIdsByUserId,
 };
