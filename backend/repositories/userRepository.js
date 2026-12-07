@@ -5,10 +5,10 @@ async function findAllUsers() {
     SELECT
       id,
       full_name,
-      email,
+      email_masked,
       role,
       created_at
-    FROM users
+    FROM v_users_masked
     ORDER BY id DESC
   `;
   const { rows } = await pool.query(query);

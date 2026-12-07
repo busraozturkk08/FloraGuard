@@ -27,8 +27,18 @@ async function createWateringLog(req, res, next) {
   }
 }
 
+async function getWateringSummary(req, res, next) {
+  try {
+    const data = await wateringLogService.getWateringSummaryByPlantId(req.params.userPlantId);
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   listWateringLogs,
   getWateringLog,
   createWateringLog,
+  getWateringSummary,
 };

@@ -27,8 +27,18 @@ async function createPlant(req, res, next) {
   }
 }
 
+async function listPlantsNeedingWater(req, res, next) {
+  try {
+    const data = await userPlantService.getPlantsNeedingWater(req.params.userId);
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   listPlants,
   getPlant,
   createPlant,
+  listPlantsNeedingWater,
 };

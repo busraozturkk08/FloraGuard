@@ -18,6 +18,19 @@ async function listBySpecies(req, res, next) {
   }
 }
 
+async function listRisksBySpecies(req, res, next) {
+  try {
+    const data = await speciesDiseaseService.getDiseaseRisksForSpecies(
+      req.params.speciesId,
+      req.query.temp,
+      req.query.humidity
+    );
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
 async function createSpeciesDisease(req, res, next) {
   try {
     const data = await speciesDiseaseService.linkSpeciesAndDisease(req.body);
@@ -39,6 +52,7 @@ async function removeSpeciesDisease(req, res, next) {
 module.exports = {
   listSpeciesDiseases,
   listBySpecies,
+  listRisksBySpecies,
   createSpeciesDisease,
   removeSpeciesDisease,
 };

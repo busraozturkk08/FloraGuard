@@ -18,6 +18,15 @@ async function latestSnapshot(req, res, next) {
   }
 }
 
+async function listAllLatestSnapshots(req, res, next) {
+  try {
+    const data = await weatherSnapshotService.getAllLatestSnapshots();
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
 async function createSnapshot(req, res, next) {
   try {
     const data = await weatherSnapshotService.addSnapshot(req.body);
@@ -30,5 +39,6 @@ async function createSnapshot(req, res, next) {
 module.exports = {
   listSnapshots,
   latestSnapshot,
+  listAllLatestSnapshots,
   createSnapshot,
 };

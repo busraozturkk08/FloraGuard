@@ -45,18 +45,37 @@ async function addUserPlant(payload) {
     throw err;
   }
 
-  return userPlantRepository.createUserPlant({
-    location_id: locationId,
-    species_id: speciesId,
-    nickname,
-    planted_at: payload.planted_at,
-    last_watered_at: payload.last_watered_at,
-    is_active: payload.is_active,
-  });
+  try {
+    return await userPlantRepository.createUserPlant({
+      location_id: locationId,
+      species_id: speciesId,
+      nickname,
+      planted_at: payload.planted_at,
+    });
+  } catch (dbErr) {
+    if (dbErr.code === 'P0001') {
+      const err = new Error(dbErr.message);
+      err.statusCode = 400;
+      throw err;
+    }
+    throw dbErr;
+  }
+}
+
+async function getPlantsNeedingWater(userId) {
+  const numericUserId = Number(userId);
+  if (!Number.isInteger(numericUserId) || numericUserId <= 0) {
+    const err = new Error('Geçerli bir user_id girilmelidir.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  return userPlantRepository.findPlantsNeedingWater(numericUserId);
 }
 
 module.exports = {
   getAllUserPlants,
   getUserPlantById,
   addUserPlant,
+  getPlantsNeedingWater,
 };

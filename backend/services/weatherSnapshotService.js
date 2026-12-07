@@ -4,6 +4,10 @@ async function getAllSnapshots() {
   return weatherSnapshotRepository.findAllSnapshots();
 }
 
+async function getAllLatestSnapshots() {
+  return weatherSnapshotRepository.findAllLatestSnapshots();
+}
+
 async function getLatestSnapshotByCity(city) {
   const cleanCity = typeof city === 'string' ? city.trim() : '';
   if (!cleanCity) {
@@ -63,6 +67,7 @@ async function addSnapshot(payload) {
 
 module.exports = {
   getAllSnapshots,
+  getAllLatestSnapshots,
   getLatestSnapshotByCity,
   addSnapshot,
 };
