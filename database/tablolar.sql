@@ -40,20 +40,26 @@ CREATE TABLE species (
                            CHECK (light_need IN ('low', 'medium', 'high')),
     min_temp_c             INT,
     care_notes             TEXT,
+    soil_type              VARCHAR(15)
+                           CHECK (soil_type IN ('sandy', 'loamy', 'peaty', 'well_drained', 'orchid_bark')),
+    soil_type              VARCHAR(15)
+                           CHECK (soil_type IN ('sandy', 'loamy', 'peaty', 'well_drained', 'orchid_bark')),
     habitat                VARCHAR(10) NOT NULL DEFAULT 'indoor'
                            CHECK (habitat IN ('indoor', 'outdoor', 'both'))
 );
 
 -- ===== 4. user_plants =====
 CREATE TABLE user_plants (
-    id              INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    location_id     INT NOT NULL REFERENCES locations(id) ON DELETE RESTRICT,
-    species_id      INT NOT NULL REFERENCES species(id) ON DELETE RESTRICT,
-    nickname        VARCHAR(100),
-    planted_at      DATE,
-    last_watered_at TIMESTAMP,
-    is_active       BOOLEAN NOT NULL DEFAULT TRUE,
-    created_at      TIMESTAMP NOT NULL DEFAULT NOW()
+    id                     INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    location_id            INT NOT NULL REFERENCES locations(id) ON DELETE RESTRICT,
+    species_id             INT NOT NULL REFERENCES species(id) ON DELETE RESTRICT,
+    nickname               VARCHAR(100),
+    planted_at             DATE,
+    last_watered_at        TIMESTAMP,
+    watering_interval_days INT
+                           CHECK (watering_interval_days IS NULL OR watering_interval_days > 0),
+    is_active              BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at             TIMESTAMP NOT NULL DEFAULT NOW()
 );
 
 -- ===== 5. watering_logs =====

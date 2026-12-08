@@ -20,3 +20,9 @@ CREATE INDEX IF NOT EXISTS idx_weather_city_fetched
 -- Bitkinin teşhis ve uyarı geçmişi
 CREATE INDEX IF NOT EXISTS idx_diagnoses_user_plant   ON diagnoses (user_plant_id);
 CREATE INDEX IF NOT EXISTS idx_risk_alerts_user_plant ON risk_alerts (user_plant_id, is_read);
+
+-- Teşhis, tanıma ve uyarı tablolarındaki FK sütunları
+CREATE INDEX IF NOT EXISTS idx_plant_identifications_user    ON plant_identifications (user_id);
+CREATE INDEX IF NOT EXISTS idx_plant_identifications_species ON plant_identifications (species_id);
+CREATE INDEX IF NOT EXISTS idx_diagnoses_disease             ON diagnoses (disease_id);
+CREATE INDEX IF NOT EXISTS idx_risk_alerts_disease           ON risk_alerts (disease_id);

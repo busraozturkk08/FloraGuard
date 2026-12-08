@@ -9,7 +9,8 @@ RETURNS DATE
 LANGUAGE sql
 STABLE
 AS $$
-    SELECT COALESCE(up.last_watered_at, up.planted_at)::date + s.watering_interval_days
+    SELECT COALESCE(up.last_watered_at, up.planted_at)::date
+           + COALESCE(up.watering_interval_days, s.watering_interval_days)
     FROM user_plants up
     JOIN species s ON s.id = up.species_id
     WHERE up.id = p_user_plant_id;
