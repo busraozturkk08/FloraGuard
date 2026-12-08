@@ -4,7 +4,8 @@
 -- ============================================
 
 -- Temizlik (sadece geliştirme aşamasında)
-DROP TABLE IF EXISTS risk_alerts, diagnoses, weather_snapshots,
+DROP TABLE IF EXISTS disease_symptoms, symptoms,
+                     risk_alerts, diagnoses, weather_snapshots,
                      watering_logs, plant_identifications, user_plants,
                      species_diseases, diseases, locations, species, users CASCADE;
 
@@ -141,4 +142,20 @@ CREATE TABLE risk_alerts (
     message             VARCHAR(255) NOT NULL,
     is_read             BOOLEAN NOT NULL DEFAULT FALSE,
     created_at          TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+
+-- ===== 12. symptoms =====
+CREATE TABLE symptoms (
+    id          INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name        VARCHAR(150) NOT NULL UNIQUE,
+    body_part   VARCHAR(15) NOT NULL
+                CHECK (body_part IN ('leaf', 'stem', 'root', 'whole_plant'))
+);
+
+-- ===== 13. disease_symptoms (çoktan çoğa) =====
+CREATE TABLE disease_symptoms (
+    disease_id  INT NOT NULL REFERENCES diseases(id) ON DELETE CASCADE,
+    symptom_id  INT NOT NULL REFERENCES symptoms(id) ON DELETE CASCADE,
+    PRIMARY KEY (disease_id, symptom_id)
 );

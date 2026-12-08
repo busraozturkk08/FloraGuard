@@ -47,3 +47,6 @@ GRANT EXECUTE ON FUNCTION fn_disease_risk(INTEGER, NUMERIC, NUMERIC) TO floragua
 -- 7) (İSTEĞE BAĞLI) Backend'in bağlanacağı kullanıcı - kendi şifreni yaz,
 --    bu satırı şifreyle birlikte repoya COMMIT ETME:
 -- CREATE ROLE floraguard_backend LOGIN PASSWORD 'BURAYA_KENDI_SIFREN' IN ROLE floraguard_app;
+GRANT SELECT ON symptoms, disease_symptoms TO floraguard_app, floraguard_readonly;
+GRANT ALL ON symptoms, disease_symptoms TO floraguard_admin;
+GRANT ALL ON SEQUENCE symptoms_id_seq TO floraguard_admin;
