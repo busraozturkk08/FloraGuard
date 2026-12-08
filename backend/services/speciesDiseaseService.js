@@ -10,6 +10,21 @@ function parsePositiveInt(value, fieldName) {
   return num;
 }
 
+function parseFiniteNumber(value, fieldName) {
+  if (value === undefined || value === null || value === '') {
+    const err = new Error(`Geçerli bir ${fieldName} değeri girilmelidir.`);
+    err.statusCode = 400;
+    throw err;
+  }
+  const num = Number(value);
+  if (Number.isNaN(num) || !Number.isFinite(num)) {
+    const err = new Error(`Geçerli bir ${fieldName} değeri girilmelidir.`);
+    err.statusCode = 400;
+    throw err;
+  }
+  return num;
+}
+
 async function getAllSpeciesDiseases() {
   return speciesDiseaseRepository.findAllSpeciesDiseases();
 }
@@ -17,6 +32,18 @@ async function getAllSpeciesDiseases() {
 async function getDiseasesForSpecies(speciesId) {
   const parsedSpeciesId = parsePositiveInt(speciesId, 'species_id');
   return speciesDiseaseRepository.findDiseasesBySpeciesId(parsedSpeciesId);
+}
+
+async function getDiseaseRisksForSpecies(speciesId, temp, humidity) {
+  const parsedSpeciesId = parsePositiveInt(speciesId, 'species_id');
+  const parsedTemp = parseFiniteNumber(temp, 'temp');
+  const parsedHumidity = parseFiniteNumber(humidity, 'humidity');
+
+  return speciesDiseaseRepository.evaluateDiseaseRisksBySpeciesId(
+    parsedSpeciesId,
+    parsedTemp,
+    parsedHumidity
+  );
 }
 
 async function linkSpeciesAndDisease(payload) {
@@ -50,6 +77,7 @@ async function unlinkSpeciesAndDisease(payload) {
 module.exports = {
   getAllSpeciesDiseases,
   getDiseasesForSpecies,
+  getDiseaseRisksForSpecies,
   linkSpeciesAndDisease,
   unlinkSpeciesAndDisease,
 };

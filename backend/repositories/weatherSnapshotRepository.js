@@ -1,5 +1,20 @@
 const pool = require('../config/db');
 
+function normalizeTurkishSearch(value) {
+  return String(value || '')
+    .trim()
+    .replace(/İ/g, 'i')
+    .replace(/I/g, 'ı')
+    .toLowerCase()
+    .replace(/i̇/g, 'i')
+    .replace(/ı/g, 'i')
+    .replace(/ş/g, 's')
+    .replace(/ğ/g, 'g')
+    .replace(/ü/g, 'u')
+    .replace(/ö/g, 'o')
+    .replace(/ç/g, 'c');
+}
+
 async function findAllSnapshots() {
   const query = `
     SELECT
@@ -17,21 +32,34 @@ async function findAllSnapshots() {
 }
 
 async function findLatestSnapshotByCity(city) {
+  const normalizedTarget = normalizeTurkishSearch(city);
   const query = `
     SELECT
-      id,
       city,
       temperature_c,
       humidity,
       rain_mm,
       fetched_at
-    FROM weather_snapshots
-    WHERE LOWER(city) = LOWER($1)
-    ORDER BY fetched_at DESC, id DESC
-    LIMIT 1
+    FROM v_latest_weather
+    ORDER BY fetched_at DESC
   `;
-  const { rows } = await pool.query(query, [city]);
-  return rows[0] || null;
+  const { rows } = await pool.query(query);
+  return rows.find((row) => normalizeTurkishSearch(row.city) === normalizedTarget) || null;
+}
+
+async function findAllLatestSnapshots() {
+  const query = `
+    SELECT
+      city,
+      temperature_c,
+      humidity,
+      rain_mm,
+      fetched_at
+    FROM v_latest_weather
+    ORDER BY city ASC
+  `;
+  const { rows } = await pool.query(query);
+  return rows;
 }
 
 async function createSnapshot({ city, temperature_c, humidity, rain_mm, fetched_at }) {
@@ -66,5 +94,6 @@ async function createSnapshot({ city, temperature_c, humidity, rain_mm, fetched_
 module.exports = {
   findAllSnapshots,
   findLatestSnapshotByCity,
+  findAllLatestSnapshots,
   createSnapshot,
 };

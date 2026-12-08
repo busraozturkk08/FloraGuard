@@ -3,14 +3,16 @@ const pool = require('../config/db');
 async function findAllSpeciesDiseases() {
   const query = `
     SELECT
-      sd.species_id,
-      s.common_name AS species_name,
-      sd.disease_id,
-      d.name AS disease_name
-    FROM species_diseases sd
-    LEFT JOIN species s ON s.id = sd.species_id
-    LEFT JOIN diseases d ON d.id = sd.disease_id
-    ORDER BY sd.species_id ASC, sd.disease_id ASC
+      species_id,
+      species_name,
+      disease_id,
+      disease_name,
+      risk_min_humidity,
+      risk_max_humidity,
+      risk_min_temp_c,
+      risk_max_temp_c
+    FROM v_species_diseases
+    ORDER BY species_id ASC, disease_id ASC
   `;
   const { rows } = await pool.query(query);
   return rows;
@@ -19,17 +21,42 @@ async function findAllSpeciesDiseases() {
 async function findDiseasesBySpeciesId(speciesId) {
   const query = `
     SELECT
-      sd.species_id,
-      sd.disease_id,
-      d.name AS disease_name,
+      vsd.species_id,
+      vsd.species_name,
+      vsd.disease_id,
+      vsd.disease_name,
+      vsd.risk_min_humidity,
+      vsd.risk_max_humidity,
+      vsd.risk_min_temp_c,
+      vsd.risk_max_temp_c,
       d.symptoms,
       d.treatment
-    FROM species_diseases sd
-    INNER JOIN diseases d ON d.id = sd.disease_id
-    WHERE sd.species_id = $1
-    ORDER BY d.id ASC
+    FROM v_species_diseases vsd
+    JOIN diseases d ON d.id = vsd.disease_id
+    WHERE vsd.species_id = $1
+    ORDER BY vsd.disease_id ASC
   `;
   const { rows } = await pool.query(query, [speciesId]);
+  return rows;
+}
+
+async function evaluateDiseaseRisksBySpeciesId(speciesId, temp, humidity) {
+  const query = `
+    SELECT
+      vsd.species_id,
+      vsd.species_name,
+      vsd.disease_id,
+      vsd.disease_name,
+      vsd.risk_min_humidity,
+      vsd.risk_max_humidity,
+      vsd.risk_min_temp_c,
+      vsd.risk_max_temp_c,
+      fn_disease_risk(vsd.disease_id, $2, $3) AS is_risky
+    FROM v_species_diseases vsd
+    WHERE vsd.species_id = $1
+    ORDER BY vsd.disease_id ASC
+  `;
+  const { rows } = await pool.query(query, [speciesId, temp, humidity]);
   return rows;
 }
 
@@ -57,6 +84,7 @@ async function deleteSpeciesDisease({ species_id, disease_id }) {
 module.exports = {
   findAllSpeciesDiseases,
   findDiseasesBySpeciesId,
+  evaluateDiseaseRisksBySpeciesId,
   createSpeciesDisease,
   deleteSpeciesDisease,
 };
