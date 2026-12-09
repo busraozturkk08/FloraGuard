@@ -52,7 +52,7 @@ CREATE TABLE species (
 -- ===== 4. user_plants =====
 CREATE TABLE user_plants (
     id                     INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    location_id            INT NOT NULL REFERENCES locations(id) ON DELETE RESTRICT,
+    location_id            INT NOT NULL REFERENCES locations(id) ON DELETE CASCADE,
     species_id             INT NOT NULL REFERENCES species(id) ON DELETE RESTRICT,
     nickname               VARCHAR(100),
     planted_at             DATE,
