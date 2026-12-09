@@ -43,12 +43,9 @@ CREATE TABLE species (
     care_notes             TEXT,
     soil_type              VARCHAR(15)
                            CHECK (soil_type IN ('sandy', 'loamy', 'peaty', 'well_drained', 'orchid_bark')),
-    soil_type              VARCHAR(15)
-                           CHECK (soil_type IN ('sandy', 'loamy', 'peaty', 'well_drained', 'orchid_bark')),
     habitat                VARCHAR(10) NOT NULL DEFAULT 'indoor'
                            CHECK (habitat IN ('indoor', 'outdoor', 'both'))
 );
-
 -- ===== 4. user_plants =====
 CREATE TABLE user_plants (
     id                     INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
