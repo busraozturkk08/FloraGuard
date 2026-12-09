@@ -4,7 +4,7 @@
 -- ============================================
 
 -- Temizlik (sadece geliştirme aşamasında)
-DROP TABLE IF EXISTS disease_symptoms, symptoms,
+DROP TABLE IF EXISTS reminders, disease_symptoms, symptoms,
                      risk_alerts, diagnoses, weather_snapshots,
                      watering_logs, plant_identifications, user_plants,
                      species_diseases, diseases, locations, species, users CASCADE;
@@ -76,6 +76,7 @@ CREATE TABLE watering_logs (
 CREATE TABLE diseases (
     id                INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name              VARCHAR(100) NOT NULL UNIQUE,
+    external_api_name VARCHAR(100),
     symptoms          TEXT NOT NULL,
     treatment         TEXT NOT NULL,
     risk_min_humidity INT CHECK (risk_min_humidity BETWEEN 0 AND 100),
@@ -158,4 +159,18 @@ CREATE TABLE disease_symptoms (
     disease_id  INT NOT NULL REFERENCES diseases(id) ON DELETE CASCADE,
     symptom_id  INT NOT NULL REFERENCES symptoms(id) ON DELETE CASCADE,
     PRIMARY KEY (disease_id, symptom_id)
+);
+
+
+-- ===== 14. reminders =====
+CREATE TABLE reminders (
+    id            INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_plant_id INT NOT NULL REFERENCES user_plants(id) ON DELETE CASCADE,
+    reminder_type VARCHAR(20) NOT NULL DEFAULT 'watering'
+                  CHECK (reminder_type IN ('watering', 'weather_watering')),
+    remind_date   DATE NOT NULL,
+    message       VARCHAR(255) NOT NULL,
+    is_sent       BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at    TIMESTAMP NOT NULL DEFAULT NOW(),
+    CONSTRAINT reminders_unique UNIQUE (user_plant_id, reminder_type, remind_date)
 );

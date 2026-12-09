@@ -27,3 +27,6 @@ CREATE INDEX IF NOT EXISTS idx_plant_identifications_species ON plant_identifica
 CREATE INDEX IF NOT EXISTS idx_diagnoses_disease             ON diagnoses (disease_id);
 CREATE INDEX IF NOT EXISTS idx_risk_alerts_disease           ON risk_alerts (disease_id);
 CREATE INDEX IF NOT EXISTS idx_disease_symptoms_symptom ON disease_symptoms (symptom_id);
+
+CREATE INDEX IF NOT EXISTS idx_reminders_pending
+    ON reminders (remind_date) WHERE is_sent = FALSE;

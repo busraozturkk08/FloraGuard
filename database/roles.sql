@@ -50,3 +50,8 @@ GRANT EXECUTE ON FUNCTION fn_disease_risk(INTEGER, NUMERIC, NUMERIC) TO floragua
 GRANT SELECT ON symptoms, disease_symptoms TO floraguard_app, floraguard_readonly;
 GRANT ALL ON symptoms, disease_symptoms TO floraguard_admin;
 GRANT ALL ON SEQUENCE symptoms_id_seq TO floraguard_admin;
+GRANT SELECT, INSERT, UPDATE, DELETE ON reminders TO floraguard_app;
+GRANT USAGE ON SEQUENCE reminders_id_seq TO floraguard_app;
+GRANT SELECT ON reminders TO floraguard_readonly;
+GRANT ALL ON reminders TO floraguard_admin;
+GRANT ALL ON SEQUENCE reminders_id_seq TO floraguard_admin;
