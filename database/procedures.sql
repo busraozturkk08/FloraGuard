@@ -66,3 +66,56 @@ BEGIN
     VALUES (p_user_plant_id, NOW(), p_amount_ml, p_note);
 END;
 $$;
+
+CREATE OR REPLACE PROCEDURE sp_generate_risk_alerts(
+    p_weather_snapshot_id INTEGER,
+    INOUT p_created_count INTEGER DEFAULT 0
+)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    w weather_snapshots%ROWTYPE;
+BEGIN
+    SELECT * INTO w FROM weather_snapshots WHERE id = p_weather_snapshot_id;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Hava durumu kaydı bulunamadı: %', p_weather_snapshot_id;
+    END IF;
+
+    -- Hastalık risk uyarıları (dış mekân + aynı şehir + yatkın hastalık + eşik)
+    INSERT INTO risk_alerts (user_plant_id, disease_id, weather_snapshot_id, message, is_read)
+    SELECT up.id, d.id, w.id,
+           format('%s için %s riski: nem %%%s, sıcaklık %s°C',
+                  COALESCE(up.nickname, 'Bitkin'), d.name, w.humidity, w.temperature_c),
+           FALSE
+    FROM user_plants up
+    JOIN locations l         ON l.id = up.location_id
+                            AND l.location_type = 'outdoor'
+                            AND l.city = w.city
+    JOIN species_diseases sd ON sd.species_id = up.species_id
+    JOIN diseases d          ON d.id = sd.disease_id
+    WHERE up.is_active
+      AND fn_disease_risk(d.id, w.temperature_c, w.humidity)
+      AND NOT EXISTS (
+            SELECT 1 FROM risk_alerts ra
+            WHERE ra.user_plant_id = up.id
+              AND ra.disease_id = d.id
+              AND ra.created_at::date = CURRENT_DATE
+      );
+
+    GET DIAGNOSTICS p_created_count = ROW_COUNT;
+
+    -- Hava durumuna göre sulama hatırlatması (sıcak ve yağışsız)
+    IF w.rain_mm = 0 AND w.temperature_c >= 30 THEN
+        INSERT INTO reminders (user_plant_id, reminder_type, remind_date, message)
+        SELECT up.id, 'weather_watering', CURRENT_DATE,
+               format('%s: hava %s°C ve yağış yok, sulamayı unutma',
+                      COALESCE(up.nickname, 'Bitkin'), w.temperature_c)
+        FROM user_plants up
+        JOIN locations l ON l.id = up.location_id
+                        AND l.location_type = 'outdoor'
+                        AND l.city = w.city
+        WHERE up.is_active
+        ON CONFLICT DO NOTHING;
+    END IF;
+END;
+$$;

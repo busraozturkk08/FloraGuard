@@ -62,3 +62,7 @@ GRANT ALL ON api_keys TO floraguard_admin;
 GRANT ALL ON SEQUENCE api_keys_id_seq TO floraguard_admin;
 GRANT EXECUTE ON FUNCTION fn_validate_api_key(TEXT) TO floraguard_app;
 REVOKE ALL ON api_keys FROM floraguard_readonly;
+
+GRANT EXECUTE ON PROCEDURE sp_generate_risk_alerts(INTEGER, INTEGER) TO floraguard_app, floraguard_admin;
+GRANT INSERT ON risk_alerts TO floraguard_app;
+GRANT USAGE ON SEQUENCE risk_alerts_id_seq TO floraguard_app;
