@@ -52,3 +52,15 @@ AS $$
       AND fn_next_watering_date(up.id) <= CURRENT_DATE
     ORDER BY fn_next_watering_date(up.id);
 $$;
+
+CREATE OR REPLACE FUNCTION fn_validate_api_key(p_key TEXT)
+RETURNS INTEGER
+LANGUAGE sql
+STABLE
+AS $$
+    SELECT user_id
+    FROM api_keys
+    WHERE key_hash = encode(sha256(convert_to(p_key, 'UTF8')), 'hex')
+      AND is_active
+      AND (expires_at IS NULL OR expires_at > NOW());
+$$;

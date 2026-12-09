@@ -4,7 +4,7 @@
 -- ============================================
 
 -- Temizlik (sadece geliştirme aşamasında)
-DROP TABLE IF EXISTS reminders, disease_symptoms, symptoms,
+DROP TABLE IF EXISTS api_keys, reminders, disease_symptoms, symptoms,
                      risk_alerts, diagnoses, weather_snapshots,
                      watering_logs, plant_identifications, user_plants,
                      species_diseases, diseases, locations, species, users CASCADE;
@@ -173,4 +173,19 @@ CREATE TABLE reminders (
     is_sent       BOOLEAN NOT NULL DEFAULT FALSE,
     created_at    TIMESTAMP NOT NULL DEFAULT NOW(),
     CONSTRAINT reminders_unique UNIQUE (user_plant_id, reminder_type, remind_date)
+);
+
+-- ===== 15. api_keys =====
+CREATE TABLE api_keys (
+    id           INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id      INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name         VARCHAR(100) NOT NULL,
+    key_prefix   VARCHAR(12)  NOT NULL,
+    key_hash     VARCHAR(64)  NOT NULL UNIQUE,
+    is_active    BOOLEAN      NOT NULL DEFAULT TRUE,
+    created_at   TIMESTAMP    NOT NULL DEFAULT NOW(),
+    last_used_at TIMESTAMP,
+    expires_at   TIMESTAMP,
+    CONSTRAINT api_keys_expiry_check
+        CHECK (expires_at IS NULL OR expires_at > created_at)
 );

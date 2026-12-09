@@ -56,3 +56,79 @@ FROM (VALUES
   ('Zeytin Halkalı Leke',  'Olive peacock spot')
 ) AS v(tr_name, en_name)
 WHERE d.name = v.tr_name;
+
+
+-- =====================================================
+-- Belirtiler ve hastalık-belirti ilişkileri
+-- =====================================================
+INSERT INTO symptoms (name, body_part) VALUES
+  ('Yaprakta beyaz toz tabakası',            'leaf'),
+  ('Yaprakta sarı-kahverengi lekeler',       'leaf'),
+  ('Yaprakta sararma',                       'leaf'),
+  ('Yaprakların solması ve sarkması',        'leaf'),
+  ('Yaprak altında gri küf tabakası',        'leaf'),
+  ('Yaprak kenarlarında kuruma',             'leaf'),
+  ('Yaprak altında turuncu püstüller',       'leaf'),
+  ('Yapraklarda ince ağ ve minik noktalar',  'leaf'),
+  ('Yapışkan balımsı salgı',                 'leaf'),
+  ('Yaprak dökülmesi',                       'leaf'),
+  ('Gövdede çürüme ve yumuşama',             'stem'),
+  ('Pamuksu beyaz kitleler',                 'stem'),
+  ('Gövdede kabuk gibi kahverengi kabarcıklar', 'stem'),
+  ('Köklerde kararma ve kötü koku',          'root'),
+  ('Bitkide genel gelişme geriliği',         'whole_plant')
+ON CONFLICT (name) DO NOTHING;
+
+INSERT INTO disease_symptoms (disease_id, symptom_id)
+SELECT d.id, s.id
+FROM (VALUES
+  ('Külleme',              'Yaprakta beyaz toz tabakası'),
+  ('Külleme',              'Yaprakta sararma'),
+  ('Mildiyö',              'Yaprakta sarı-kahverengi lekeler'),
+  ('Mildiyö',              'Yaprakta sararma'),
+  ('Mildiyö',              'Yaprak altında gri küf tabakası'),
+  ('Gri Küf',              'Yaprak altında gri küf tabakası'),
+  ('Gri Küf',              'Gövdede çürüme ve yumuşama'),
+  ('Kök Çürümesi',         'Köklerde kararma ve kötü koku'),
+  ('Kök Çürümesi',         'Yaprakların solması ve sarkması'),
+  ('Kök Çürümesi',         'Yaprakta sararma'),
+  ('Kök Çürümesi',         'Bitkide genel gelişme geriliği'),
+  ('Yaprak Lekesi',        'Yaprakta sarı-kahverengi lekeler'),
+  ('Yaprak Lekesi',        'Yaprak dökülmesi'),
+  ('Pas Hastalığı',        'Yaprak altında turuncu püstüller'),
+  ('Pas Hastalığı',        'Yaprakta sararma'),
+  ('Yaprak Yanıklığı',     'Yaprak kenarlarında kuruma'),
+  ('Yaprak Yanıklığı',     'Yaprakta sarı-kahverengi lekeler'),
+  ('Kırmızı Örümcek',      'Yapraklarda ince ağ ve minik noktalar'),
+  ('Kırmızı Örümcek',      'Yaprakta sararma'),
+  ('Yaprak Biti',          'Yapışkan balımsı salgı'),
+  ('Yaprak Biti',          'Bitkide genel gelişme geriliği'),
+  ('Unlu Bit',             'Pamuksu beyaz kitleler'),
+  ('Unlu Bit',             'Yapışkan balımsı salgı'),
+  ('Beyaz Sinek',          'Yapışkan balımsı salgı'),
+  ('Beyaz Sinek',          'Yaprakta sararma'),
+  ('Fusarium Solgunluğu',  'Yaprakların solması ve sarkması'),
+  ('Fusarium Solgunluğu',  'Yaprakta sararma'),
+  ('Fusarium Solgunluğu',  'Köklerde kararma ve kötü koku'),
+  ('Kabuklu Bit',          'Gövdede kabuk gibi kahverengi kabarcıklar'),
+  ('Kabuklu Bit',          'Yapışkan balımsı salgı'),
+  ('Zeytin Halkalı Leke',  'Yaprakta sarı-kahverengi lekeler'),
+  ('Zeytin Halkalı Leke',  'Yaprak dökülmesi')
+) AS v(disease_name, symptom_name)
+JOIN diseases d ON d.name = v.disease_name
+JOIN symptoms s ON s.name = v.symptom_name
+ON CONFLICT DO NOTHING;
+
+-- =====================================================
+-- Örnek API anahtarları (açık anahtarlar: fg_test_ayse_key, fg_test_mehmet_key)
+-- =====================================================
+INSERT INTO api_keys (user_id, name, key_prefix, key_hash, expires_at)
+SELECT u.id, v.name, v.prefix,
+       encode(sha256(convert_to(v.plain, 'UTF8')), 'hex'),
+       v.expires_at
+FROM (VALUES
+  ('ayse@example.com',   'Ayşe test uygulaması',    'fg_test_ays', 'fg_test_ayse_key',   NULL::timestamp),
+  ('mehmet@example.com', 'Mehmet mobil uygulaması', 'fg_test_meh', 'fg_test_mehmet_key', NOW() + INTERVAL '90 days')
+) AS v(email, name, prefix, plain, expires_at)
+JOIN users u ON u.email = v.email
+ON CONFLICT (key_hash) DO NOTHING;

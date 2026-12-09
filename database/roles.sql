@@ -55,3 +55,10 @@ GRANT USAGE ON SEQUENCE reminders_id_seq TO floraguard_app;
 GRANT SELECT ON reminders TO floraguard_readonly;
 GRANT ALL ON reminders TO floraguard_admin;
 GRANT ALL ON SEQUENCE reminders_id_seq TO floraguard_admin;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON api_keys TO floraguard_app;
+GRANT USAGE ON SEQUENCE api_keys_id_seq TO floraguard_app;
+GRANT ALL ON api_keys TO floraguard_admin;
+GRANT ALL ON SEQUENCE api_keys_id_seq TO floraguard_admin;
+GRANT EXECUTE ON FUNCTION fn_validate_api_key(TEXT) TO floraguard_app;
+REVOKE ALL ON api_keys FROM floraguard_readonly;

@@ -30,3 +30,5 @@ CREATE INDEX IF NOT EXISTS idx_disease_symptoms_symptom ON disease_symptoms (sym
 
 CREATE INDEX IF NOT EXISTS idx_reminders_pending
     ON reminders (remind_date) WHERE is_sent = FALSE;
+
+CREATE INDEX IF NOT EXISTS idx_api_keys_user ON api_keys (user_id);
