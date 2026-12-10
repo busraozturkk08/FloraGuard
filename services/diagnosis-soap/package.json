@@ -1,0 +1,19 @@
+{
+  "name": "floraguard-diagnosis-soap",
+  "version": "1.0.0",
+  "description": "FloraGuard Teşhis Servisi (SOAP) - belirtiyle teşhis, çözüm, teşhis geçmişi",
+  "main": "src/server.js",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1",
+    "soap": "^1.1.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

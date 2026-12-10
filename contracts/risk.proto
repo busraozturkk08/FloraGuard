@@ -1,0 +1,49 @@
+// FloraGuard - Risk Servisi (gRPC) sözleşmesi
+// Hava değerleri (sıcaklık, nem) ile bitkinin türünün yatkın olduğu
+// hastalıkları karşılaştırır. Gereksinimler: R-01, R-02, R-03, R-04
+//
+// Bu dosyayı hem servis (services/risk-grpc) hem de Gateway (backend) okur.
+// Alan numaraları (= 1, = 2 ...) değiştirilmemelidir; yeni alan eklenirse yeni numara verilir.
+
+syntax = "proto3";
+
+package floraguard.risk;
+
+service RiskService {
+  // Kullanıcının belirli bir bitkisi için risk hesabı
+  rpc CheckPlantRisk (PlantRiskRequest) returns (RiskResponse);
+
+  // Sadece tür için risk hesabı (bitki eklenmeden önce ya da genel bilgi için)
+  rpc CheckSpeciesRisk (SpeciesRiskRequest) returns (RiskResponse);
+}
+
+message PlantRiskRequest {
+  int32  user_plant_id = 1;
+  double temperature_c = 2;
+  double humidity      = 3; // yüzde, 0-100
+}
+
+message SpeciesRiskRequest {
+  int32  species_id    = 1;
+  double temperature_c = 2;
+  double humidity      = 3;
+}
+
+message DiseaseRisk {
+  int32  disease_id   = 1;
+  string disease_name = 2;
+  bool   is_risky     = 3;
+  string condition    = 4; // ör. "nem %85-100, sıcaklık 10-24°C"
+  string message      = 5; // sadece riskliyse dolu: kullanıcıya gösterilecek uyarı
+}
+
+message RiskResponse {
+  int32  species_id     = 1;
+  string species_name   = 2;
+  int32  user_plant_id  = 3; // tür sorgusunda 0
+  string plant_nickname = 4; // tür sorgusunda boş
+  double temperature_c  = 5;
+  double humidity       = 6;
+  int32  risky_count    = 7;
+  repeated DiseaseRisk risks = 8;
+}

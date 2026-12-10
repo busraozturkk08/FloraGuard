@@ -1,0 +1,14 @@
+{
+  "name": "floraguard-weather-service",
+  "version": "1.0.0",
+  "description": "FloraGuard Hava Servisi - Open-Meteo sarmalayıcı (REST)",
+  "main": "src/server.js",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -43,8 +43,6 @@ CREATE TABLE species (
     care_notes             TEXT,
     soil_type              VARCHAR(15)
                            CHECK (soil_type IN ('sandy', 'loamy', 'peaty', 'well_drained', 'orchid_bark')),
-    soil_type              VARCHAR(15)
-                           CHECK (soil_type IN ('sandy', 'loamy', 'peaty', 'well_drained', 'orchid_bark')),
     habitat                VARCHAR(10) NOT NULL DEFAULT 'indoor'
                            CHECK (habitat IN ('indoor', 'outdoor', 'both'))
 );
@@ -188,4 +186,4 @@ CREATE TABLE api_keys (
     expires_at   TIMESTAMP,
     CONSTRAINT api_keys_expiry_check
         CHECK (expires_at IS NULL OR expires_at > created_at)
-);
+);
