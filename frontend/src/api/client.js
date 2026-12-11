@@ -46,7 +46,18 @@ export const authApi = {
 }
 
 export const plantsApi = {
+  list: () => http.get('/plants').then(unwrap),
+  create: (payload) => http.post('/plants', payload).then(unwrap),
   needingWater: (userId) => http.get(`/plants/needing-water/${userId}`).then(unwrap),
+}
+
+export const speciesApi = {
+  list: () => http.get('/species').then(unwrap),
+}
+
+export const locationsApi = {
+  list: () => http.get('/locations').then(unwrap),
+  create: (payload) => http.post('/locations', payload).then(unwrap),
 }
 
 export const wateringApi = {

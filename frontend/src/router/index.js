@@ -17,11 +17,11 @@ const routes = [
     children: [
       { path: '', name: 'ana-sayfa', component: () => import('@/views/AnaSayfaView.vue') },
 
-      { path: 'bitkilerim', name: 'bitkilerim', component: Placeholder, meta: { ...user, title: 'Bitkilerim', req: 'B-02, B-06, B-08' } },
-      { path: 'bitkilerim/yeni', name: 'bitki-ekle', component: Placeholder, meta: { ...user, title: 'Bitki Ekle', req: 'B-01, T-01, S-01' } },
+      { path: 'bitkilerim', name: 'bitkilerim', component: () => import('@/views/BitkilerimView.vue'), meta: { ...user, title: 'Bitkilerim', req: 'B-02, B-06, B-08' } },
+      { path: 'bitkilerim/yeni', name: 'bitki-ekle', component: () => import('@/views/BitkiEkleView.vue'), meta: { ...user, title: 'Bitki Ekle', req: 'B-01, T-01, S-01' } },
       { path: 'bitkilerim/:id', name: 'bitki-detay', component: Placeholder, meta: { ...user, title: 'Bitki Detay', req: 'S-05, D-06, D-08' } },
       { path: 'sulama-takvimi', name: 'sulama', component: Placeholder, meta: { ...user, title: 'Sulama Takvimi', req: 'S-01..S-07' } },
-      { path: 'hava', name: 'hava', component: Placeholder, meta: { ...user, title: 'Hava Durumu', req: 'H-01..H-05' } },
+      { path: 'hava', name: 'hava', component: () => import('@/views/HavaView.vue'), meta: { ...user, title: 'Hava Durumu', req: 'H-01..H-05' } },
       { path: 'teshis', name: 'teshis', component: Placeholder, meta: { ...user, title: 'Teşhis', req: 'D-01..D-08' } },
       { path: 'bitki-tanima', name: 'tanima', component: Placeholder, meta: { ...user, title: 'Bitki Tanıma', req: 'N-01, N-02, N-04' } },
 

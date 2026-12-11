@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { plantsApi, wateringApi, weatherApi } from '@/api/client'
+import { gunAdi, tarihEtiketi, uyariMesaji, uyariRozet } from '@/utils/format'
 
 const auth = useAuthStore()
 
@@ -51,8 +52,11 @@ function gecikme(p) {
   today.setHours(0, 0, 0, 0)
   return Math.round((today - d) / 86400000)
 }
-const gun = (iso) => new Date(iso).toLocaleDateString('tr-TR', { weekday: 'long' })
-const uyariRozet = { rain: ['b', 'Yağmur'], frost: ['r', 'Don'], heat: ['o', 'Sıcak'] }
+// H-02: yağmur varsa dış mekân bitkisinin sulaması ertelenir (kullanıcıya söylenir)
+function ertele(p) {
+  const yagis = forecast.value?.daily?.[0]?.rain_mm ?? 0
+  return p.location_type === 'outdoor' && p.city === city.value && yagis >= 1
+}
 
 onMounted(() => {
   if (auth.role === 'user') load()
@@ -118,8 +122,9 @@ onMounted(() => {
               <div class="sub">{{ p.location_name }} · {{ p.species_name }}</div>
               <span v-if="gecikme(p) > 0" class="badge r">{{ gecikme(p) }} gün gecikti</span>
               <span v-else class="badge g">Bugün</span>
+              <span v-if="ertele(p)" class="badge b" style="margin-left:6px">Yağmur var, sulamayı ertele</span>
             </div>
-            <button class="btn" :disabled="busyId === p.user_plant_id" @click="sulandi(p)">Sulandı</button>
+            <button :class="ertele(p) ? 'btn2' : 'btn'" :disabled="busyId === p.user_plant_id" @click="sulandi(p)">Sulandı</button>
           </div>
           <div v-if="!loading && !plants.length && !plantsError" class="sub">Harika, her şey yolunda.</div>
         </div>
@@ -134,13 +139,13 @@ onMounted(() => {
           </div>
           <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
             <div v-for="d in forecast.daily.slice(0, 3)" :key="d.date" class="badge b" style="flex:1;text-align:center;padding:10px;min-width:90px">
-              {{ gun(d.date) }}<br />{{ d.temp_min_c }}–{{ d.temp_max_c }}°C
+              {{ gunAdi(d.date) }}<br />{{ d.temp_min_c }}–{{ d.temp_max_c }}°C
             </div>
           </div>
           <div v-for="w in forecast.warnings" :key="w.type + w.date" class="row">
             <div>
               <span class="badge" :class="uyariRozet[w.type]?.[0] || 'b'">{{ uyariRozet[w.type]?.[1] || 'Uyarı' }}</span>
-              <div style="font-size:14px;margin-top:6px">{{ w.message }}</div>
+              <div style="font-size:14px;margin-top:6px"><b>{{ tarihEtiketi(w.date) }}:</b> {{ uyariMesaji(w.message) }}</div>
             </div>
           </div>
         </div>

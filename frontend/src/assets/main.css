@@ -62,3 +62,8 @@ h2 { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
 .auth-form { display: flex; align-items: center; justify-content: center; padding: 48px; }
 .auth-box { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 16px; }
 a.lnk { color: #1B5E20; font-weight: 600; }
+
+a.card { text-decoration: none; color: inherit; display: block; }
+a.card:hover { border-color: #2E7D32; }
+.plant-img { height: 130px; background: #E3F1E1; display: flex; align-items: center; justify-content: center; color: #2E7D32; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
