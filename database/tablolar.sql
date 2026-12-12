@@ -114,12 +114,17 @@ CREATE TABLE diagnoses (
     id             INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_plant_id  INT NOT NULL REFERENCES user_plants(id) ON DELETE CASCADE,
     disease_id     INT REFERENCES diseases(id) ON DELETE SET NULL,
-    image_path     VARCHAR(255) NOT NULL,
+    image_path     VARCHAR(255),
     llm_raw_result JSONB,
     confidence     NUMERIC(4,3) CHECK (confidence BETWEEN 0 AND 1),
     status         VARCHAR(15) NOT NULL DEFAULT 'diagnosed'
                    CHECK (status IN ('diagnosed', 'healthy', 'not_recognized')),
-    created_at     TIMESTAMP NOT NULL DEFAULT NOW()
+    source         VARCHAR(10) NOT NULL DEFAULT 'photo',
+    created_at     TIMESTAMP NOT NULL DEFAULT NOW(),
+    CONSTRAINT diagnoses_source_check
+        CHECK (source IN ('photo', 'symptom')),
+    CONSTRAINT diagnoses_photo_needs_image
+        CHECK (source = 'symptom' OR image_path IS NOT NULL)
 );
 
 -- ===== 10. weather_snapshots =====

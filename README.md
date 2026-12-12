@@ -14,10 +14,11 @@
 ```bash
 cd backend
 npm install
+```
 
 *(Not: `npm install` doğrudan `backend/package.json` içindeki `dependencies` ve `devDependencies` alanlarını okuyarak `express`, `pg`, `dotenv`, `bcryptjs`, `jsonwebtoken`, `cors` ve `nodemon` paketlerinin tamamını tek seferde kurar.)*
 
-Backend klasöründeki .env.example dosyasının bir kopyasını oluşturup adını .env yapın ve kendi PostgreSQL şifreniz ile JWT_SECRET değerinizi girin.
+Backend klasöründeki `.env.example` dosyasının bir kopyasını oluşturup adını `.env` yapın ve kendi PostgreSQL şifreniz ile `JWT_SECRET` değerinizi girin.
 
 ## Veritabanı (PostgreSQL 17)
 
@@ -54,7 +55,7 @@ Boş bir `floraguard` veritabanında, pgAdmin Query Tool ile sırayla çalışt�
 | `symptoms` | Belirti kataloğu |
 | `disease_symptoms` | Hastalık-belirti ilişkisi (çoktan çoğa) |
 | `plant_identifications` | Fotoğrafla bitki tanıma kayıtları |
-| `diagnoses` | Fotoğrafla hastalık teşhisi kayıtları |
+| `diagnoses` | Hastalık teşhisi kayıtları (fotoğraftan veya belirtiden, `source` alanı) |
 | `weather_snapshots` | Hava durumu kayıtları |
 | `risk_alerts` | Hava x hastalık risk uyarıları |
 | `reminders` | Sulama ve hava durumuna göre sulama hatırlatmaları |
