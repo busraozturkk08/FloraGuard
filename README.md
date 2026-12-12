@@ -6,7 +6,7 @@
 
 ### 2. Veritabanı Hazırlığı
 1. PostgreSQL üzerinde `floraguard` adında bir veritabanı oluşturun.
-2. `database/tablolar.sql` dosyasını çalıştırarak tabloları oluşturun.
+2. Aşağıdaki **Veritabanı → Kurulum sırası** tablosundaki dosyaları sırayla çalıştırın.
 
 ### 3. Bağımlılıkların Kurulması
 `backend` dizinine geçip paketleri yükleyin:
@@ -38,6 +38,7 @@ Boş bir `floraguard` veritabanında, pgAdmin Query Tool ile sırayla çalışt�
 | 8 | `roles.sql` | Roller ve yetkiler (yetkilendirme + maskeleme) |
 | 9 | `seed_ek.sql` | Teşhis, bitki tanıma ve risk uyarısı örnek verisi |
 | 10 | `seed_ek2.sql` | Toprak tipleri, hatırlatmalar, hastalık İngilizce adları, belirtiler, API anahtarları |
+| 11 | `migration_belirti_teshisi.sql` | Belirtiyle teşhis için `diagnoses` tablosuna `source` (photo/symptom) alanı; belirtili teşhiste fotoğraf zorunlu değil |
 | - | `rapor_sorgulari.sql` | Örnek rapor sorguları (isteğe bağlı, sadece okur) |
 
 ### Tablolar
@@ -107,3 +108,63 @@ Test API anahtarları: `fg_test_ayse_key`, `fg_test_mehmet_key`.
 | 23502 | Boş bırakılamaz alan |
 | 42501 | Yetki yok |
 | P0001 | Prosedürün kendi hatası (ör. iç mekân bitkisi dış mekâna eklenemez) |
+
+## Servisler (SOA)
+
+### 6 katmanlı mimari
+| Katman | Projedeki karşılığı |
+|---|---|
+| 1. Sunum | Vue.js arayüzü |
+| 2. Gateway | `backend/` → `routes/`, `controllers/`, `middleware/` (JWT, yetki). Arayüz servislere yalnızca buradan ulaşır |
+| 3. İş süreçleri (orkestrasyon) | `backend/services/` → ör. `riskCheckService.js` (Hava + Risk servislerini birleştirir), `dailyPlanService.js` |
+| 4. Servis | `services/weather-service` (REST), `services/diagnosis-soap` (SOAP), `services/risk-grpc` (gRPC) |
+| 5. Veri erişim | `backend/repositories/`, `services/*/src/dataAccess/` |
+| 6. Veritabanı | PostgreSQL (`database/`) |
+
+### Servis listesi
+| Servis | Protokol | Adres | Klasör | Gereksinimler |
+|---|---|---|---|---|
+| Hava Servisi | REST (Open-Meteo sarmalayıcı) | `http://localhost:4001` | `services/weather-service` | H-01, H-02, H-03, H-04, H-05 |
+| Teşhis Servisi | SOAP 1.1 | `http://localhost:4002/soap/diagnosis?wsdl` | `services/diagnosis-soap` | D-01, D-02, D-05, D-06, D-07, D-08 |
+| Risk Servisi | gRPC | `localhost:50051` | `services/risk-grpc` | R-01, R-02, R-03, R-04 |
+
+Servis sözleşmeleri (A-03): `contracts/diagnosis.wsdl` ve `contracts/risk.proto`.
+Hazır API: **Open-Meteo** (anahtar gerekmez). Tahminler 30 dakika önbellekte tutulur.
+
+### Çalıştırma
+Her servis ayrı bir terminalde çalışır. Servisler veritabanı bilgilerini `backend/.env` dosyasından okur.
+
+```bash
+# 1) Hava Servisi (harici paket yok)
+cd services/weather-service && npm start
+
+# 2) Teşhis Servisi (SOAP)
+cd services/diagnosis-soap && npm install && npm start
+
+# 3) Risk Servisi (gRPC)
+cd services/risk-grpc && npm install && npm start
+
+# 4) Gateway
+cd backend && npm install && npm run dev
+```
+
+Testler (veritabanı ve internet gerekmez): her servis klasöründe `npm test`.
+
+### Gateway üzerinden yeni uçlar
+Tümü `Authorization: Bearer <token>` ister.
+
+| Metot | Uç | Açıklama |
+|---|---|---|
+| GET | `/api/weather/forecast?city=İzmir` | Anlık + 3 günlük tahmin ve uyarılar (yağmur, don, sıcak) |
+| POST | `/api/weather/refresh` | (admin) Gövde `{ "city": "İzmir" }` ya da boş (tüm şehirler). Anlık değeri kaydeder; trigger risk uyarılarını ve hatırlatmaları üretir |
+| GET | `/api/symptom-diagnosis/symptoms` | Belirti listesi |
+| POST | `/api/symptom-diagnosis/diagnose` | Gövde `{ "symptom_ids": [1, 3], "user_plant_id": 3 }` → en olası 3 hastalık |
+| GET | `/api/symptom-diagnosis/diseases/:id/solution` | Adım adım çözüm |
+| POST | `/api/symptom-diagnosis/save` | Gövde `{ "user_plant_id": 3, "disease_id": 1, "confidence": 0.8, "symptom_ids": [1, 3] }` |
+| GET | `/api/symptom-diagnosis/plants/:id/history` | Bitkinin teşhis geçmişi (fotoğraflı + belirtili) |
+| GET | `/api/risk/plants/:id/forecast` | Bitki için bugün + 3 gün hastalık riski (Hava → Risk orkestrasyonu) |
+| GET | `/api/risk/species/:id?temperature_c=20&humidity=85` | Tür için verilen hava değerlerinde risk |
+
+`.env` içinde `WEATHER_REFRESH_INTERVAL_MIN=60` verilirse Gateway hava verisini saatte bir kendiliğinden yeniler.
+
+Not: Risk eşikleri ve hava uyarı sınırları genel tarım bilgisine dayalı yaklaşık değerlerdir; teşhis sonuçları tahmindir, kesin botanik karar değildir.

@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  FloraGuard - Teşhis Servisi (SOAP 1.1, document/literal)
+  Gereksinimler: D-01 (belirtiyle teşhis), D-02 (çözüm), D-05 (düşük olasılık uyarısı),
+                 D-06 (teşhis geçmişi), D-07 (fotoğraf servisi yokken yedek teşhis)
+  Servis adresi: http://localhost:4002/soap/diagnosis   (WSDL: ...?wsdl)
+-->
+<definitions name="DiagnosisService"
+             targetNamespace="http://floraguard.local/diagnosis"
+             xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:tns="http://floraguard.local/diagnosis"
+             xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <types>
+    <xsd:schema targetNamespace="http://floraguard.local/diagnosis" elementFormDefault="qualified">
+
+      <!-- Ortak tipler -->
+      <xsd:complexType name="Symptom">
+        <xsd:sequence>
+          <xsd:element name="id" type="xsd:int"/>
+          <xsd:element name="name" type="xsd:string"/>
+          <xsd:element name="bodyPart" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="Candidate">
+        <xsd:sequence>
+          <xsd:element name="diseaseId" type="xsd:int"/>
+          <xsd:element name="diseaseName" type="xsd:string"/>
+          <xsd:element name="score" type="xsd:double"/>
+          <xsd:element name="matchedSymptoms" type="xsd:int"/>
+          <xsd:element name="totalSymptoms" type="xsd:int"/>
+          <xsd:element name="speciesProne" type="xsd:boolean"/>
+          <xsd:element name="description" type="xsd:string"/>
+          <xsd:element name="treatment" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="HistoryItem">
+        <xsd:sequence>
+          <xsd:element name="diagnosisId" type="xsd:int"/>
+          <xsd:element name="diseaseId" type="xsd:int" minOccurs="0"/>
+          <xsd:element name="diseaseName" type="xsd:string" minOccurs="0"/>
+          <xsd:element name="confidence" type="xsd:double" minOccurs="0"/>
+          <xsd:element name="status" type="xsd:string"/>
+          <xsd:element name="source" type="xsd:string"/>
+          <xsd:element name="createdAt" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <!-- ListSymptoms -->
+      <xsd:element name="ListSymptomsRequest">
+        <xsd:complexType><xsd:sequence/></xsd:complexType>
+      </xsd:element>
+      <xsd:element name="ListSymptomsResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="symptom" type="tns:Symptom" minOccurs="0" maxOccurs="unbounded"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- DiagnoseBySymptoms -->
+      <xsd:element name="DiagnoseBySymptomsRequest">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="symptomId" type="xsd:int" minOccurs="1" maxOccurs="unbounded"/>
+            <xsd:element name="userPlantId" type="xsd:int" minOccurs="0"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="DiagnoseBySymptomsResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="lowConfidence" type="xsd:boolean"/>
+            <xsd:element name="message" type="xsd:string"/>
+            <xsd:element name="candidate" type="tns:Candidate" minOccurs="0" maxOccurs="unbounded"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- GetDiseaseSolution -->
+      <xsd:element name="GetDiseaseSolutionRequest">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="diseaseId" type="xsd:int"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetDiseaseSolutionResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="diseaseId" type="xsd:int"/>
+            <xsd:element name="diseaseName" type="xsd:string"/>
+            <xsd:element name="description" type="xsd:string"/>
+            <xsd:element name="step" type="xsd:string" minOccurs="0" maxOccurs="unbounded"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- SaveDiagnosis -->
+      <xsd:element name="SaveDiagnosisRequest">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="userPlantId" type="xsd:int"/>
+            <xsd:element name="diseaseId" type="xsd:int" minOccurs="0"/>
+            <xsd:element name="confidence" type="xsd:double" minOccurs="0"/>
+            <xsd:element name="symptomId" type="xsd:int" minOccurs="0" maxOccurs="unbounded"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="SaveDiagnosisResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="diagnosisId" type="xsd:int"/>
+            <xsd:element name="status" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- GetDiagnosisHistory -->
+      <xsd:element name="GetDiagnosisHistoryRequest">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="userPlantId" type="xsd:int"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="GetDiagnosisHistoryResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="item" type="tns:HistoryItem" minOccurs="0" maxOccurs="unbounded"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </types>
+
+  <message name="ListSymptomsInput"><part name="parameters" element="tns:ListSymptomsRequest"/></message>
+  <message name="ListSymptomsOutput"><part name="parameters" element="tns:ListSymptomsResponse"/></message>
+  <message name="DiagnoseBySymptomsInput"><part name="parameters" element="tns:DiagnoseBySymptomsRequest"/></message>
+  <message name="DiagnoseBySymptomsOutput"><part name="parameters" element="tns:DiagnoseBySymptomsResponse"/></message>
+  <message name="GetDiseaseSolutionInput"><part name="parameters" element="tns:GetDiseaseSolutionRequest"/></message>
+  <message name="GetDiseaseSolutionOutput"><part name="parameters" element="tns:GetDiseaseSolutionResponse"/></message>
+  <message name="SaveDiagnosisInput"><part name="parameters" element="tns:SaveDiagnosisRequest"/></message>
+  <message name="SaveDiagnosisOutput"><part name="parameters" element="tns:SaveDiagnosisResponse"/></message>
+  <message name="GetDiagnosisHistoryInput"><part name="parameters" element="tns:GetDiagnosisHistoryRequest"/></message>
+  <message name="GetDiagnosisHistoryOutput"><part name="parameters" element="tns:GetDiagnosisHistoryResponse"/></message>
+
+  <portType name="DiagnosisPortType">
+    <operation name="ListSymptoms">
+      <input message="tns:ListSymptomsInput"/><output message="tns:ListSymptomsOutput"/>
+    </operation>
+    <operation name="DiagnoseBySymptoms">
+      <input message="tns:DiagnoseBySymptomsInput"/><output message="tns:DiagnoseBySymptomsOutput"/>
+    </operation>
+    <operation name="GetDiseaseSolution">
+      <input message="tns:GetDiseaseSolutionInput"/><output message="tns:GetDiseaseSolutionOutput"/>
+    </operation>
+    <operation name="SaveDiagnosis">
+      <input message="tns:SaveDiagnosisInput"/><output message="tns:SaveDiagnosisOutput"/>
+    </operation>
+    <operation name="GetDiagnosisHistory">
+      <input message="tns:GetDiagnosisHistoryInput"/><output message="tns:GetDiagnosisHistoryOutput"/>
+    </operation>
+  </portType>
+
+  <binding name="DiagnosisBinding" type="tns:DiagnosisPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="ListSymptoms">
+      <soap:operation soapAction="http://floraguard.local/diagnosis/ListSymptoms"/>
+      <input><soap:body use="literal"/></input><output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="DiagnoseBySymptoms">
+      <soap:operation soapAction="http://floraguard.local/diagnosis/DiagnoseBySymptoms"/>
+      <input><soap:body use="literal"/></input><output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="GetDiseaseSolution">
+      <soap:operation soapAction="http://floraguard.local/diagnosis/GetDiseaseSolution"/>
+      <input><soap:body use="literal"/></input><output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="SaveDiagnosis">
+      <soap:operation soapAction="http://floraguard.local/diagnosis/SaveDiagnosis"/>
+      <input><soap:body use="literal"/></input><output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="GetDiagnosisHistory">
+      <soap:operation soapAction="http://floraguard.local/diagnosis/GetDiagnosisHistory"/>
+      <input><soap:body use="literal"/></input><output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+
+  <service name="DiagnosisService">
+    <port name="DiagnosisPort" binding="tns:DiagnosisBinding">
+      <soap:address location="http://localhost:4002/soap/diagnosis"/>
+    </port>
+  </service>
+</definitions>

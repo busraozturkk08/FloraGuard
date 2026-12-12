@@ -46,6 +46,7 @@ CREATE TABLE species (
     habitat                VARCHAR(10) NOT NULL DEFAULT 'indoor'
                            CHECK (habitat IN ('indoor', 'outdoor', 'both'))
 );
+
 -- ===== 4. user_plants =====
 CREATE TABLE user_plants (
     id                     INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
