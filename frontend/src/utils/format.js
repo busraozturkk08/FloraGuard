@@ -26,3 +26,19 @@ export function gunAdi(date) {
 // Hava servisi mesajının başındaki ham tarihi ("2026-12-11: ") atar
 export const uyariMesaji = (m) => (m || '').replace(/^\d{4}-\d{2}-\d{2}:\s*/, '')
 export const uyariRozet = { rain: ['b', 'Yağmur'], frost: ['r', 'Don uyarısı'], heat: ['o', 'Sıcak dalgası'] }
+
+// ISO tarih -> "3 Aralık 2026"
+export const kisaTarih = (iso) =>
+  iso ? new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) : '—'
+export const teshisKaynak = (s) =>
+  ({ symptom: 'Belirti', symptoms: 'Belirti', photo: 'Fotoğraf', image: 'Fotoğraf', api: 'Fotoğraf' })[s] || s || ''
+
+// Sulama tarihine kaç gün var? (geçmişse negatif, tarih yoksa null)
+export function gunFarki(iso) {
+  if (!iso) return null
+  const d = new Date(iso)
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  d.setHours(0, 0, 0, 0)
+  return Math.round((d - today) / 86400000)
+}

@@ -46,6 +46,10 @@ export const authApi = {
 }
 
 export const plantsApi = {
+  get: (id) => http.get(`/plants/${id}`).then(unwrap),
+  remove: (id) => http.delete(`/plants/${id}`).then(unwrap),
+  // Backend ucu henüz yok; sözleşme: PATCH /plants/:id  { watering_interval_days }
+  updateInterval: (id, days) => http.patch(`/plants/${id}`, { watering_interval_days: days }).then(unwrap),
   list: () => http.get('/plants').then(unwrap),
   create: (payload) => http.post('/plants', payload).then(unwrap),
   needingWater: (userId) => http.get(`/plants/needing-water/${userId}`).then(unwrap),
@@ -60,13 +64,57 @@ export const locationsApi = {
   create: (payload) => http.post('/locations', payload).then(unwrap),
 }
 
+export const speciesDiseasesApi = {
+  bySpecies: (speciesId) => http.get(`/species-diseases/species/${speciesId}`).then(unwrap),
+}
+
+export const riskApi = {
+  plantForecast: (plantId) => http.get(`/risk/plants/${plantId}/forecast`).then(unwrap),
+}
+
+export const diagnosisApi = {
+  history: (plantId) => http.get(`/symptom-diagnosis/plants/${plantId}/history`).then(unwrap),
+}
+
+// Belirtiyle teşhis (Gateway -> SOAP Teşhis Servisi)
+export const symptomApi = {
+  list: () => http.get('/symptom-diagnosis/symptoms').then(unwrap),
+  diagnose: (payload) => http.post('/symptom-diagnosis/diagnose', payload).then(unwrap),
+  solution: (diseaseId) => http.get(`/symptom-diagnosis/diseases/${diseaseId}/solution`).then(unwrap),
+  save: (payload) => http.post('/symptom-diagnosis/save', payload).then(unwrap),
+}
+
 export const wateringApi = {
+  list: () => http.get('/watering-logs').then(unwrap),
   // amount_ml backend'de zorunlu
   create: (payload) => http.post('/watering-logs', payload).then(unwrap),
 }
 
 export const weatherApi = {
   forecast: (city) => http.get('/weather/forecast', { params: { city } }).then(unwrap),
+}
+
+// "Bu uç backend'de henüz yok" durumunu (404/405 ve mesajsız) anlar
+export const hazirDegil = (e) => [404, 405].includes(e.response?.status) && !e.response?.data?.message
+export const hataMesaji = (e, ozellik) =>
+  hazirDegil(e) ? `${ozellik} için backend ucu henüz hazır değil.` : e.userMessage
+
+// Yönetici ekranları. Okuma uçları var; yazma uçları henüz yok (sözleşme yorumlarda)
+export const adminApi = {
+  diseases: () => http.get('/diseases').then(unwrap),
+  speciesDiseases: () => http.get('/species-diseases').then(unwrap),
+  linkSpeciesDisease: (species_id, disease_id) => http.post('/species-diseases', { species_id, disease_id }).then(unwrap),
+  unlinkSpeciesDisease: (species_id, disease_id) =>
+    http.delete('/species-diseases', { data: { species_id, disease_id } }).then(unwrap),
+  users: () => http.get('/users').then(unwrap),
+  diagnoses: () => http.get('/diagnoses').then(unwrap),
+  // POST /species  veya  PUT /species/:id
+  saveSpecies: (id, body) => (id ? http.put(`/species/${id}`, body) : http.post('/species', body)).then(unwrap),
+  // POST /diseases  veya  PUT /diseases/:id
+  saveDisease: (id, body) => (id ? http.put(`/diseases/${id}`, body) : http.post('/diseases', body)).then(unwrap),
+  // POST /symptom-diagnosis/symptoms  ve  DELETE /symptom-diagnosis/symptoms/:id
+  addSymptom: (body) => http.post('/symptom-diagnosis/symptoms', body).then(unwrap),
+  removeSymptom: (id) => http.delete(`/symptom-diagnosis/symptoms/${id}`).then(unwrap),
 }
 
 export default http
