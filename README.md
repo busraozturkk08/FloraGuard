@@ -128,9 +128,20 @@ Test API anahtarları: `fg_test_ayse_key`, `fg_test_mehmet_key`.
 | Hava Servisi | REST (Open-Meteo sarmalayıcı) | `http://localhost:4001` | `services/weather-service` | H-01, H-02, H-03, H-04, H-05 |
 | Teşhis Servisi | SOAP 1.1 | `http://localhost:4002/soap/diagnosis?wsdl` | `services/diagnosis-soap` | D-01, D-02, D-05, D-06, D-07, D-08 |
 | Risk Servisi | gRPC | `localhost:50051` | `services/risk-grpc` | R-01, R-02, R-03, R-04 |
+| Tanıma Servisi | REST (Plant.id sarmalayıcı) | `http://localhost:4000` | `services/plant-id-service` | N-01, N-02, N-04, D-03, D-04, D-05, D-07 |
 
 Servis sözleşmeleri (A-03): `contracts/diagnosis.wsdl` ve `contracts/risk.proto`.
-Hazır API: **Open-Meteo** (anahtar gerekmez). Tahminler 30 dakika önbellekte tutulur.
+Hazır API'ler: **Open-Meteo** (anahtar gerekmez; tahminler 30 dakika önbellekte tutulur) ve **Plant.id** (fotoğraftan tür ve hastalık).
+
+#### Tanıma Servisi (Plant.id) sözleşmesi
+- `POST /identify` ve `POST /diagnose` (eski adlarıyla `/api/rag/identify`, `/api/rag/diagnose` de çalışır). Gövde: `{ "image_base64": "<base64 ya da data:image/...;base64,...>" }`
+- Cevap `{ success, data }`; `data` içinde:
+  - tanıma: `status` (`identified` / `not_recognized`), `confidence` (0–1), `species_id`, `species_name`, `low_confidence`, `message`, `candidates`
+  - teşhis: `status` (`diagnosed` / `healthy` / `not_recognized`), `confidence`, `disease_id`, `disease_name`, `low_confidence`, `message`, `candidates`
+  - `source`: `plant.id` ya da `mock`
+- Tür eşleştirme sadece veritabanındaki 50 türle yapılır (tam ad, eski ad, cins ya da familya); listede yoksa `not_recognized` (yeni tür eklenmez). Hastalıklar `diseases.external_api_name` ile eşleştirilir.
+- `backend/.env` içinde `PLANT_ID_API_KEY` boşsa servis **sahte modda** çalışır (Plant.id'ye gitmez, örnek cevap döner).
+- Servis veritabanına yazmaz; kaydı Gateway yapar. Gateway, fotoğrafı `image_base64` olarak bu servise iletmeli.
 
 ### Çalıştırma
 Her servis ayrı bir terminalde çalışır. Servisler veritabanı bilgilerini `backend/.env` dosyasından okur.
@@ -145,8 +156,14 @@ cd services/diagnosis-soap && npm install && npm start
 # 3) Risk Servisi (gRPC)
 cd services/risk-grpc && npm install && npm start
 
-# 4) Gateway
+# 4) Tanıma Servisi (Plant.id)
+cd services/plant-id-service && npm install && npm start
+
+# 5) Gateway
 cd backend && npm install && npm run dev
+
+# 6) Arayüz
+cd frontend && npm install && npm run dev
 ```
 
 Testler (veritabanı ve internet gerekmez): her servis klasöründe `npm test`.
