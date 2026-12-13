@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
-import { plantsApi, wateringApi, weatherApi } from '@/api/client'
+import { plantsApi, wateringApi, weatherApi, riskApi } from '@/api/client'
 import { gunAdi, tarihEtiketi, uyariMesaji, uyariRozet } from '@/utils/format'
 
 const auth = useAuthStore()
@@ -13,6 +13,51 @@ const plantsError = ref('')
 const weatherError = ref('')
 const loading = ref(false)
 const busyId = ref(null)
+
+// ---- Hava x hastalık risk uyarıları (R-03, R-04, R-05) ----
+const riskler = ref([])
+const riskDurum = ref('yukleniyor') // yukleniyor | tamam | hata
+const riskNot = ref('')
+
+async function loadRisk() {
+  riskDurum.value = 'yukleniyor'
+  try {
+    const all = await plantsApi.list()
+    // GEÇİCİ: backend herkesin bitkisini döndürüyor (B-08), ad ile süzülüyor
+    const benim = all.filter((p) => p.owner_name === auth.user.full_name && p.is_active !== false)
+    const sonuc = await Promise.allSettled(benim.map((p) => riskApi.plantForecast(p.user_plant_id)))
+    const ok = sonuc.filter((r) => r.status === 'fulfilled').map((r) => r.value)
+    if (benim.length && !ok.length) {
+      riskDurum.value = 'hata'
+      return
+    }
+    const liste = []
+    ok.forEach((pl) => {
+      const gorulen = new Set()
+      pl.days.forEach((d) =>
+        (d.risks || []).forEach((r) => {
+          if (!r.is_risky || gorulen.has(r.disease_id)) return
+          gorulen.add(r.disease_id) // aynı hastalık için ilk riskli günü göster
+          liste.push({
+            key: `${pl.user_plant_id}-${r.disease_id}`,
+            bitki: pl.nickname,
+            hastalik: r.disease_name,
+            tarih: String(d.date).slice(0, 10),
+            zaman: d.label === 'şu an' ? 'Şu an' : tarihEtiketi(String(d.date).slice(0, 10)),
+            mesaj: r.message,
+            ic: pl.location_type === 'indoor',
+          })
+        }),
+      )
+    })
+    liste.sort((a, b) => a.tarih.localeCompare(b.tarih))
+    riskler.value = liste
+    riskNot.value = ok[0]?.disclaimer || ''
+    riskDurum.value = 'tamam'
+  } catch {
+    riskDurum.value = 'hata'
+  }
+}
 
 const city = computed(() => plants.value.find((p) => p.city)?.city || 'İstanbul')
 
@@ -30,6 +75,7 @@ async function load() {
     weatherError.value = 'Hava servisine ulaşılamadı, normal sulama takvimi gösteriliyor.'
   }
   loading.value = false
+  loadRisk()
 }
 
 async function sulandi(p) {
@@ -127,6 +173,25 @@ onMounted(() => {
             <button :class="ertele(p) ? 'btn2' : 'btn'" :disabled="busyId === p.user_plant_id" @click="sulandi(p)">Sulandı</button>
           </div>
           <div v-if="!loading && !plants.length && !plantsError" class="sub">Harika, her şey yolunda.</div>
+        </div>
+
+        <div class="card">
+          <h2>Risk uyarıları</h2>
+          <div v-if="riskDurum === 'yukleniyor'" class="sub">Hava ve hastalık riski hesaplanıyor…</div>
+          <div v-else-if="riskDurum === 'hata'" class="info" role="status">
+            Risk bilgisi şu an alınamadı.
+            <button class="btn2" style="margin-left:8px;min-height:36px" @click="loadRisk">Tekrar dene</button>
+          </div>
+          <template v-else>
+            <div v-for="r in riskler" :key="r.key" style="background:#FEF0DC;border-radius:12px;padding:14px;margin-bottom:10px">
+              <span class="badge o">{{ r.hastalik }} riski</span>
+              <div style="margin:8px 0 4px;font-size:14px"><b>{{ r.bitki }}</b> · {{ r.zaman }}</div>
+              <div style="font-size:14px">{{ r.mesaj }}</div>
+              <div v-if="r.ic" class="note" style="margin-top:4px">İç mekân bitkisi: dış hava etkisi sınırlıdır.</div>
+            </div>
+            <div v-if="!riskler.length" class="sub">Şu an bitkilerin için hava kaynaklı bir risk görünmüyor.</div>
+            <div class="note" style="margin-top:6px">{{ riskNot || 'Risk uyarıları tahmindir, kesin değildir.' }}</div>
+          </template>
         </div>
       </div>
 

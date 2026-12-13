@@ -16,6 +16,7 @@ const routes = [
     component: AppLayout,
     children: [
       { path: '', name: 'ana-sayfa', component: () => import('@/views/AnaSayfaView.vue') },
+      { path: 'ara', name: 'ara', component: () => import('@/views/AramaView.vue') },
 
       { path: 'bitkilerim', name: 'bitkilerim', component: () => import('@/views/BitkilerimView.vue'), meta: { ...user, title: 'Bitkilerim', req: 'B-02, B-06, B-08' } },
       { path: 'bitkilerim/yeni', name: 'bitki-ekle', component: () => import('@/views/BitkiEkleView.vue'), meta: { ...user, title: 'Bitki Ekle', req: 'B-01, T-01, S-01' } },
