@@ -4,8 +4,10 @@ const locationController = require('../controllers/locationController');
 
 const router = express.Router();
 
+router.use(authenticateToken);
+
 router.get('/', locationController.listLocations);
 router.get('/:id', locationController.getLocation);
-router.post('/',authenticateToken, locationController.createLocation);
+router.post('/', locationController.createLocation);
 
-module.exports = router;
+module.exports = router;

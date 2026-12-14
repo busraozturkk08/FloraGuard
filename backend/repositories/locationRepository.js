@@ -16,6 +16,23 @@ async function findAllLocations() {
   return rows;
 }
 
+async function findLocationsByUserId(userId) {
+  const query = `
+    SELECT
+      id,
+      user_id,
+      name,
+      location_type,
+      city,
+      created_at
+    FROM locations
+    WHERE user_id = $1
+    ORDER BY id ASC
+  `;
+  const { rows } = await pool.query(query, [userId]);
+  return rows;
+}
+
 async function findLocationById(id) {
   const query = `
     SELECT
@@ -56,6 +73,7 @@ async function createLocation({ user_id, name, location_type, city }) {
 
 module.exports = {
   findAllLocations,
+  findLocationsByUserId,
   findLocationById,
   createLocation,
-};
+};

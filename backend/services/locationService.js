@@ -22,16 +22,24 @@ function extractUserId(user) {
   return id;
 }
 
-async function getAllLocations() {
-  return locationRepository.findAllLocations();
+async function getAllLocations(currentUser) {
+  if (currentUser?.role === 'admin') {
+    return locationRepository.findAllLocations();
+  }
+  return locationRepository.findLocationsByUserId(extractUserId(currentUser));
 }
 
-async function getLocationById(id) {
+async function getLocationById(id, currentUser) {
   const numericId = validateId(id);
   const location = await locationRepository.findLocationById(numericId);
   if (!location) {
     const err = new Error('Konum kaydı bulunamadı.');
     err.statusCode = 404;
+    throw err;
+  }
+  if (currentUser?.role !== 'admin' && Number(location.user_id) !== extractUserId(currentUser)) {
+    const err = new Error('Bu konuma erişim yetkiniz bulunmuyor.');
+    err.statusCode = 403;
     throw err;
   }
   return location;
@@ -94,4 +102,4 @@ module.exports = {
   getAllLocations,
   getLocationById,
   addLocation,
-};
+};

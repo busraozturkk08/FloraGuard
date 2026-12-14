@@ -2,7 +2,7 @@ const plantIdentificationService = require('../services/plantIdentificationServi
 
 async function listIdentifications(req, res, next) {
   try {
-    const data = await plantIdentificationService.getAllIdentifications();
+    const data = await plantIdentificationService.getAllIdentifications(req.user);
     res.json({ success: true, data });
   } catch (err) {
     next(err);
@@ -11,7 +11,7 @@ async function listIdentifications(req, res, next) {
 
 async function getIdentification(req, res, next) {
   try {
-    const data = await plantIdentificationService.getIdentificationById(req.params.id);
+    const data = await plantIdentificationService.getIdentificationById(req.params.id, req.user);
     res.json({ success: true, data });
   } catch (err) {
     next(err);
@@ -20,7 +20,7 @@ async function getIdentification(req, res, next) {
 
 async function createIdentification(req, res, next) {
   try {
-    const data = await plantIdentificationService.addIdentification(req.body);
+    const data = await plantIdentificationService.addIdentification(req.body, req.user);
     res.status(201).json({ success: true, data });
   } catch (err) {
     next(err);
@@ -31,4 +31,4 @@ module.exports = {
   listIdentifications,
   getIdentification,
   createIdentification,
-};
+};

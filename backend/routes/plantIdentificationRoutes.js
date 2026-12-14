@@ -4,8 +4,10 @@ const plantIdentificationController = require('../controllers/plantIdentificatio
 
 const router = express.Router();
 
+router.use(authenticateToken);
+
 router.get('/', plantIdentificationController.listIdentifications);
 router.get('/:id', plantIdentificationController.getIdentification);
-router.post('/', authenticateToken, plantIdentificationController.createIdentification);
+router.post('/', plantIdentificationController.createIdentification);
 
 module.exports = router;

@@ -1,6 +1,7 @@
 const diagnosisRepository = require('../repositories/diagnosisRepository');
 const userPlantRepository = require('../repositories/userPlantRepository');
 const ragClient = require('./ragClient');
+const { getOwnedPlant } = require('./plantAccess');
 const {
   VALID_DIAGNOSIS_STATUSES,
   normalizeConfidence,
@@ -34,7 +35,7 @@ async function getAllDiagnoses() {
   return diagnosisRepository.findAllDiagnoses();
 }
 
-async function getDiagnosisById(id) {
+async function getDiagnosisById(id, currentUser) {
   const numericId = validateId(id);
   const diagnosis = await diagnosisRepository.findDiagnosisById(numericId);
   if (!diagnosis) {
@@ -42,6 +43,7 @@ async function getDiagnosisById(id) {
     err.statusCode = 404;
     throw err;
   }
+  await getOwnedPlant(diagnosis.user_plant_id, currentUser);
   return diagnosis;
 }
 
@@ -182,4 +184,4 @@ module.exports = {
   getAllDiagnoses,
   getDiagnosisById,
   addDiagnosis,
-};
+};

@@ -1,11 +1,13 @@
 const express = require('express');
-const { authenticateToken } = require('../middleware/authMiddleware');
+const { authenticateToken, authorizeRoles } = require('../middleware/authMiddleware');
 const diagnosisController = require('../controllers/diagnosisController');
 
 const router = express.Router();
 
-router.get('/', diagnosisController.listDiagnoses);
-router.get('/:id', diagnosisController.getDiagnosis);
-router.post('/',authenticateToken, diagnosisController.createDiagnosis);
+router.use(authenticateToken);
 
-module.exports = router;
+router.get('/', authorizeRoles('admin'), diagnosisController.listDiagnoses);
+router.get('/:id', diagnosisController.getDiagnosis);
+router.post('/', diagnosisController.createDiagnosis);
+
+module.exports = router;
