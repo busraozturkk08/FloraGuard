@@ -88,9 +88,13 @@ INSERT INTO weather_snapshots (city, temperature_c, humidity, rain_mm) VALUES ('
 | `floraguard_app` | Backend'in kullandığı rol (okuma/yazma, `api_keys` dahil) |
 | `floraguard_readonly` | Sadece okuma. `users` tablosunu görmez, `v_users_masked` view'ı ile maskeli e-posta görür. `api_keys` tablosuna erişemez. |
 
-Rollerde parola yoktur (NOLOGIN). Bağlantı bilgileri `.env` dosyasında tutulur ve repoya eklenmez.
+Roller repoda parolasız ve girişsiz (NOLOGIN) tanımlıdır. Backend'i yönetici (`postgres`) yerine en az yetkiyle çalıştırmak için kendi bilgisayarınızda `floraguard_app` rolüne giriş izni verin:
 
-### Silme kuralları
+```sql
+ALTER ROLE floraguard_app LOGIN PASSWORD 'kendi_parolaniz';
+```
+
+Sonra `backend/.env` içinde `DB_USER=floraguard_app` ve `DB_PASSWORD=kendi_parolaniz` yazın. Bu rol tabloları silemez veya değiştiremez, yalnızca uygulamanın okuma, yazma ve prosedür çağırma işlerini yapar. Parola ve `.env` repoya eklenmez.
 - Kullanıcı silinirse alanları, bitkileri ve tüm kayıtları da silinir (`CASCADE`).
 - Bir tür, kullanıcı bitkisi olarak kullanılıyorsa silinemez (`RESTRICT`).
 - Tanıma/teşhis kaydındaki tür veya hastalık silinirse kayıt kalır, bağ boşalır (`SET NULL`).
