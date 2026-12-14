@@ -1,10 +1,27 @@
 const userPlantRepository = require('../repositories/userPlantRepository');
 
-async function getAllUserPlants() {
-  return userPlantRepository.findAllUserPlants();
+function extractUserId(user) {
+  const id = Number(user?.id ?? user?.userId ?? user?.sub);
+  if (!Number.isInteger(id) || id <= 0) {
+    const err = new Error('Kimlik doğrulama bilgisi geçersiz.');
+    err.statusCode = 401;
+    throw err;
+  }
+  return id;
 }
 
-async function getUserPlantById(id) {
+async function getAllUserPlants(currentUser = null) {
+  const allPlants = await userPlantRepository.findAllUserPlants();
+  if (!currentUser || currentUser.role === 'admin') {
+    return allPlants;
+  }
+
+  const authUserId = extractUserId(currentUser);
+  const ownedIds = new Set(await userPlantRepository.findUserPlantIdsByUserId(authUserId));
+  return allPlants.filter((plant) => ownedIds.has(Number(plant.user_plant_id ?? plant.id)));
+}
+
+async function getUserPlantById(id, currentUser = null) {
   const numericId = Number(id);
   if (!Number.isInteger(numericId) || numericId <= 0) {
     const err = new Error('Geçersiz bitki ID değeri.');
@@ -19,10 +36,20 @@ async function getUserPlantById(id) {
     throw err;
   }
 
+  if (currentUser && currentUser.role !== 'admin') {
+    const authUserId = extractUserId(currentUser);
+    const ownerId = await userPlantRepository.findUserPlantOwnerId(numericId);
+    if (ownerId !== null && ownerId !== authUserId) {
+      const err = new Error('Bu bitki kaydına erişim yetkiniz bulunmuyor.');
+      err.statusCode = 403;
+      throw err;
+    }
+  }
+
   return plant;
 }
 
-async function addUserPlant(payload) {
+async function addUserPlant(payload, currentUser = null) {
   const locationId = Number(payload.location_id);
   const speciesId = Number(payload.species_id);
   const nickname = typeof payload.nickname === 'string' ? payload.nickname.trim() : '';
@@ -45,13 +72,38 @@ async function addUserPlant(payload) {
     throw err;
   }
 
+  if (currentUser && currentUser.role !== 'admin') {
+    const authUserId = extractUserId(currentUser);
+    const locationOwnerId = await userPlantRepository.findLocationOwnerId(locationId);
+
+    if (locationOwnerId === null) {
+      const err = new Error('Belirtilen konum kaydı bulunamadı.');
+      err.statusCode = 404;
+      throw err;
+    }
+
+    if (locationOwnerId !== authUserId) {
+      const err = new Error('Başka bir kullanıcıya ait konuma bitki ekleyemezsiniz.');
+      err.statusCode = 403;
+      throw err;
+    }
+  }
+
   try {
-    return await userPlantRepository.createUserPlant({
+    const created = await userPlantRepository.createUserPlant({
       location_id: locationId,
       species_id: speciesId,
       nickname,
       planted_at: payload.planted_at,
     });
+
+    if (!created) {
+      const err = new Error('Bitki kaydı oluşturulamadı.');
+      err.statusCode = 500;
+      throw err;
+    }
+
+    return created;
   } catch (dbErr) {
     if (dbErr.code === 'P0001') {
       const err = new Error(dbErr.message);
@@ -62,12 +114,21 @@ async function addUserPlant(payload) {
   }
 }
 
-async function getPlantsNeedingWater(userId) {
+async function getPlantsNeedingWater(userId, currentUser = null) {
   const numericUserId = Number(userId);
   if (!Number.isInteger(numericUserId) || numericUserId <= 0) {
     const err = new Error('Geçerli bir user_id girilmelidir.');
     err.statusCode = 400;
     throw err;
+  }
+
+  if (currentUser && currentUser.role !== 'admin') {
+    const authUserId = extractUserId(currentUser);
+    if (authUserId !== numericUserId) {
+      const err = new Error('Başka bir kullanıcının sulama listesine erişim yetkiniz bulunmuyor.');
+      err.statusCode = 403;
+      throw err;
+    }
   }
 
   return userPlantRepository.findPlantsNeedingWater(numericUserId);

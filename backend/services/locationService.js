@@ -1,5 +1,7 @@
 const locationRepository = require('../repositories/locationRepository');
 
+const VALID_LOCATION_TYPES = ['indoor', 'outdoor'];
+
 function validateId(id) {
   const numericId = Number(id);
   if (!Number.isInteger(numericId) || numericId <= 0) {
@@ -8,6 +10,16 @@ function validateId(id) {
     throw err;
   }
   return numericId;
+}
+
+function extractUserId(user) {
+  const id = Number(user?.id ?? user?.userId ?? user?.sub);
+  if (!Number.isInteger(id) || id <= 0) {
+    const err = new Error('Kimlik doğrulama bilgisi geçersiz.');
+    err.statusCode = 401;
+    throw err;
+  }
+  return id;
 }
 
 async function getAllLocations() {
@@ -25,7 +37,7 @@ async function getLocationById(id) {
   return location;
 }
 
-async function addLocation(payload) {
+async function addLocation(payload, currentUser = null) {
   const userId = Number(payload.user_id);
   const name = typeof payload.name === 'string' ? payload.name.trim() : '';
   const locationType = typeof payload.location_type === 'string' ? payload.location_type.trim() : '';
@@ -37,6 +49,15 @@ async function addLocation(payload) {
     throw err;
   }
 
+  if (currentUser && currentUser.role !== 'admin') {
+    const authUserId = extractUserId(currentUser);
+    if (authUserId !== userId) {
+      const err = new Error('Başka bir kullanıcı adına konum oluşturma yetkiniz bulunmuyor.');
+      err.statusCode = 403;
+      throw err;
+    }
+  }
+
   if (!name) {
     const err = new Error('Konum adı (name) girilmelidir.');
     err.statusCode = 400;
@@ -45,6 +66,12 @@ async function addLocation(payload) {
 
   if (!locationType) {
     const err = new Error('Konum tipi (location_type) girilmelidir.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  if (!VALID_LOCATION_TYPES.includes(locationType)) {
+    const err = new Error("Geçersiz konum tipi (location_type). 'indoor' veya 'outdoor' olmalıdır.");
     err.statusCode = 400;
     throw err;
   }

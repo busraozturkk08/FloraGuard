@@ -7,6 +7,8 @@ const {
   normalizeDiagnosisStatus,
 } = require('../utils/ragNormalizer');
 
+const VALID_DIAGNOSIS_SOURCES = ['photo', 'symptom'];
+
 function validateId(id) {
   const numericId = Number(id);
   if (!Number.isInteger(numericId) || numericId <= 0) {
@@ -52,7 +54,14 @@ async function addDiagnosis(payload, currentUser) {
     payload.disease_id !== undefined && payload.disease_id !== null && payload.disease_id !== ''
       ? Number(payload.disease_id)
       : null;
-  const imagePath = typeof payload.image_path === 'string' ? payload.image_path.trim() : '';
+  const rawSource =
+    typeof payload.source === 'string' && payload.source.trim()
+      ? payload.source.trim().toLowerCase()
+      : 'photo';
+  const imagePath =
+    typeof payload.image_path === 'string' && payload.image_path.trim()
+      ? payload.image_path.trim()
+      : null;
   const imageBase64 =
     typeof payload.image_base64 === 'string' && payload.image_base64.trim()
       ? payload.image_base64.trim()
@@ -70,8 +79,16 @@ async function addDiagnosis(payload, currentUser) {
     throw err;
   }
 
-  if (!imagePath) {
-    const err = new Error('Görsel yolu (image_path) girilmelidir.');
+  if (!VALID_DIAGNOSIS_SOURCES.includes(rawSource)) {
+    const err = new Error(
+      `Geçersiz kaynak (source). İzin verilen değerler: ${VALID_DIAGNOSIS_SOURCES.join(', ')}`
+    );
+    err.statusCode = 400;
+    throw err;
+  }
+
+  if (rawSource === 'photo' && !imagePath) {
+    const err = new Error('Fotoğraflı teşhis için görsel yolu (image_path) girilmelidir.');
     err.statusCode = 400;
     throw err;
   }
@@ -95,7 +112,7 @@ async function addDiagnosis(payload, currentUser) {
     payload.confidence !== undefined ||
     payload.status !== undefined;
 
-  if (!hasPrecomputedResult && process.env.RAG_SERVICE_URL) {
+  if (!hasPrecomputedResult && rawSource === 'photo' && process.env.RAG_SERVICE_URL) {
     ragResult = await ragClient.requestDiseaseDiagnosis({
       user_plant_id: userPlantId,
       image_path: imagePath,
@@ -157,6 +174,7 @@ async function addDiagnosis(payload, currentUser) {
     llm_raw_result: llmRawResult,
     confidence,
     status,
+    source: rawSource,
   });
 }
 

@@ -72,9 +72,21 @@ async function findWateringSummaryByPlantId(userPlantId) {
   return rows[0] || null;
 }
 
+async function findUserPlantOwnerId(userPlantId) {
+  const query = `
+    SELECT l.user_id
+    FROM user_plants up
+    INNER JOIN locations l ON l.id = up.location_id
+    WHERE up.id = $1
+  `;
+  const { rows } = await pool.query(query, [userPlantId]);
+  return rows[0] ? Number(rows[0].user_id) : null;
+}
+
 module.exports = {
   findAllWateringLogs,
   findWateringLogById,
   createWateringLog,
   findWateringSummaryByPlantId,
+  findUserPlantOwnerId,
 };

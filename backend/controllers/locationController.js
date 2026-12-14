@@ -20,7 +20,7 @@ async function getLocation(req, res, next) {
 
 async function createLocation(req, res, next) {
   try {
-    const data = await locationService.addLocation(req.body);
+    const data = await locationService.addLocation(req.body, req.user);
     res.status(201).json({ success: true, data });
   } catch (err) {
     next(err);

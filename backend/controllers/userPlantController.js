@@ -2,7 +2,7 @@ const userPlantService = require('../services/userPlantService');
 
 async function listPlants(req, res, next) {
   try {
-    const data = await userPlantService.getAllUserPlants();
+    const data = await userPlantService.getAllUserPlants(req.user);
     res.json({ success: true, data });
   } catch (err) {
     next(err);
@@ -11,7 +11,7 @@ async function listPlants(req, res, next) {
 
 async function getPlant(req, res, next) {
   try {
-    const data = await userPlantService.getUserPlantById(req.params.id);
+    const data = await userPlantService.getUserPlantById(req.params.id, req.user);
     res.json({ success: true, data });
   } catch (err) {
     next(err);
@@ -20,7 +20,7 @@ async function getPlant(req, res, next) {
 
 async function createPlant(req, res, next) {
   try {
-    const data = await userPlantService.addUserPlant(req.body);
+    const data = await userPlantService.addUserPlant(req.body, req.user);
     res.status(201).json({ success: true, data });
   } catch (err) {
     next(err);
@@ -29,7 +29,7 @@ async function createPlant(req, res, next) {
 
 async function listPlantsNeedingWater(req, res, next) {
   try {
-    const data = await userPlantService.getPlantsNeedingWater(req.params.userId);
+    const data = await userPlantService.getPlantsNeedingWater(req.params.userId, req.user);
     res.json({ success: true, data });
   } catch (err) {
     next(err);

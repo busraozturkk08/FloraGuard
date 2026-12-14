@@ -112,6 +112,16 @@ async function findUserPlantIdsByUserId(userId) {
   return rows.map((row) => Number(row.user_plant_id));
 }
 
+async function findLocationOwnerId(locationId) {
+  const query = `
+    SELECT user_id
+    FROM locations
+    WHERE id = $1
+  `;
+  const { rows } = await pool.query(query, [locationId]);
+  return rows[0] ? Number(rows[0].user_id) : null;
+}
+
 module.exports = {
   findAllUserPlants,
   findUserPlantById,
@@ -119,4 +129,5 @@ module.exports = {
   findPlantsNeedingWater,
   findUserPlantOwnerId,
   findUserPlantIdsByUserId,
+  findLocationOwnerId,
 };

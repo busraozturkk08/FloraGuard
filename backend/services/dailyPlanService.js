@@ -24,20 +24,16 @@ async function getWeatherForCity(city, cache) {
   }
 }
 
-async function getUserAlerts(userId) {
+async function getUserAlerts(userId, currentUser) {
   try {
-    const [allAlerts, userPlants] = await Promise.all([
-      riskAlertService.getAllAlerts(),
-      userPlantRepository.findAllUserPlants(),
+    const effectiveUser = currentUser || { id: userId, role: 'user' };
+    const [allAlerts, ownedPlantIdsList, plantsForUser] = await Promise.all([
+      riskAlertService.getAllAlerts(effectiveUser),
+      userPlantRepository.findUserPlantIdsByUserId(userId),
+      userPlantRepository.findPlantsNeedingWater(userId),
     ]);
 
-    const ownedPlantIds = new Set(
-      userPlants
-        .filter((p) => p.owner_name && String(p.user_id ?? '') !== '')
-        .map((p) => Number(p.user_plant_id))
-    );
-
-    const plantsForUser = await userPlantRepository.findPlantsNeedingWater(userId);
+    const ownedPlantIds = new Set(ownedPlantIdsList.map((id) => Number(id)));
     const dueIds = new Set(plantsForUser.map((p) => Number(p.user_plant_id)));
 
     return allAlerts.filter((alert) => {
@@ -49,7 +45,7 @@ async function getUserAlerts(userId) {
   }
 }
 
-async function buildDailyWateringPlan(userId) {
+async function buildDailyWateringPlan(userId, currentUser = null) {
   const numericUserId = Number(userId);
   if (!Number.isInteger(numericUserId) || numericUserId <= 0) {
     const err = new Error('Geçerli bir kullanıcı ID değeri gereklidir.');
@@ -59,7 +55,7 @@ async function buildDailyWateringPlan(userId) {
 
   const [plantsDue, riskAlerts] = await Promise.all([
     userPlantRepository.findPlantsNeedingWater(numericUserId),
-    getUserAlerts(numericUserId),
+    getUserAlerts(numericUserId, currentUser),
   ]);
 
   const weatherCache = new Map();

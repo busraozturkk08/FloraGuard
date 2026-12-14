@@ -9,7 +9,9 @@ async function findAllSpecies() {
       watering_interval_days,
       light_need,
       min_temp_c,
-      care_notes
+      care_notes,
+      soil_type,
+      habitat
     FROM species
     ORDER BY id ASC
   `;
@@ -26,7 +28,9 @@ async function findSpeciesById(id) {
       watering_interval_days,
       light_need,
       min_temp_c,
-      care_notes
+      care_notes,
+      soil_type,
+      habitat
     FROM species
     WHERE id = $1
   `;

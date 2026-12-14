@@ -4,9 +4,11 @@ const userPlantController = require('../controllers/userPlantController');
 
 const router = express.Router();
 
+router.use(authenticateToken);
+
 router.get('/', userPlantController.listPlants);
 router.get('/needing-water/:userId', userPlantController.listPlantsNeedingWater);
 router.get('/:id', userPlantController.getPlant);
-router.post('/', authenticateToken, userPlantController.createPlant);
+router.post('/', userPlantController.createPlant);
 
 module.exports = router;

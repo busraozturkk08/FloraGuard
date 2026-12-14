@@ -38,7 +38,7 @@ async function addSnapshot(payload) {
     throw err;
   }
 
-  if (Number.isNaN(temperatureC)) {
+  if (!Number.isFinite(temperatureC)) {
     const err = new Error('Geçerli bir sıcaklık değeri (temperature_c) girilmelidir.');
     err.statusCode = 400;
     throw err;
@@ -50,7 +50,7 @@ async function addSnapshot(payload) {
     throw err;
   }
 
-  if (Number.isNaN(rainMm) || rainMm < 0) {
+  if (!Number.isFinite(rainMm) || rainMm < 0) {
     const err = new Error('Geçerli bir yağış miktarı (rain_mm) girilmelidir.');
     err.statusCode = 400;
     throw err;

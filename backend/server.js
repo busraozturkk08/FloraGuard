@@ -17,6 +17,9 @@ const weatherForecastRoutes = require('./routes/weatherForecastRoutes');
 const symptomDiagnosisRoutes = require('./routes/symptomDiagnosisRoutes');
 const riskCheckRoutes = require('./routes/riskCheckRoutes');
 const weatherForecastService = require('./services/weatherForecastService');
+const dailyPlanRoutes = require('./routes/dailyPlanRoutes');
+const reminderRoutes = require('./routes/reminderRoutes');
+const apiKeyRoutes = require('./routes/apiKeyRoutes');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
@@ -47,6 +50,9 @@ app.use('/api/species-diseases', speciesDiseaseRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/symptom-diagnosis', symptomDiagnosisRoutes); // Teşhis Servisi (SOAP)
 app.use('/api/risk', riskCheckRoutes); // Risk Servisi (gRPC)
+app.use('/api/daily-plan', dailyPlanRoutes);
+app.use('/api/reminders', reminderRoutes);
+app.use('/api/api-keys', apiKeyRoutes);
 
 app.use(errorHandler);
 
@@ -54,4 +60,4 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Sunucu http://localhost:${PORT} adresinde çalışıyor`);
   weatherForecastService.startAutoRefresh();
-});
+});

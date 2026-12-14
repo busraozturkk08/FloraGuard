@@ -12,10 +12,7 @@ async function registerUser(payload) {
   const fullName = typeof payload.full_name === 'string' ? payload.full_name.trim() : '';
   const email = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : '';
   const password = typeof payload.password === 'string' ? payload.password : '';
-  const role =
-    typeof payload.role === 'string' && payload.role.trim()
-      ? payload.role.trim()
-      : 'user';
+  const role = 'user';
 
   if (!fullName) {
     const err = new Error('Ad soyad (full_name) alanı zorunludur.');
@@ -44,12 +41,21 @@ async function registerUser(payload) {
 
   const passwordHash = await bcrypt.hash(password, 10);
 
-  return userRepository.createUser({
-    full_name: fullName,
-    email,
-    password_hash: passwordHash,
-    role,
-  });
+  try {
+    return await userRepository.createUser({
+      full_name: fullName,
+      email,
+      password_hash: passwordHash,
+      role,
+    });
+  } catch (dbErr) {
+    if (dbErr.code === '23505') {
+      const err = new Error('Bu e-posta adresi zaten kayıtlı.');
+      err.statusCode = 409;
+      throw err;
+    }
+    throw dbErr;
+  }
 }
 
 async function loginUser(payload) {

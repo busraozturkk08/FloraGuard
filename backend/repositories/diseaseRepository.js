@@ -5,9 +5,11 @@ async function findAllDiseases() {
     SELECT
       id,
       name,
+      external_api_name,
       symptoms,
       treatment,
       risk_min_humidity,
+      risk_max_humidity,
       risk_min_temp_c,
       risk_max_temp_c
     FROM diseases
@@ -22,9 +24,11 @@ async function findDiseaseById(id) {
     SELECT
       id,
       name,
+      external_api_name,
       symptoms,
       treatment,
       risk_min_humidity,
+      risk_max_humidity,
       risk_min_temp_c,
       risk_max_temp_c
     FROM diseases
