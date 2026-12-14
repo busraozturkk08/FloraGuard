@@ -148,7 +148,19 @@ Hazır API'ler: **Open-Meteo** (anahtar gerekmez; tahminler 30 dakika önbellekt
 - Servis veritabanına yazmaz; kaydı Gateway yapar. Gateway, fotoğrafı `image_base64` olarak bu servise iletmeli.
 
 ### Çalıştırma
-Her servis ayrı bir terminalde çalışır. Servisler veritabanı bilgilerini `backend/.env` dosyasından okur.
+Servisler veritabanı bilgilerini `backend/.env` dosyasından okur. PostgreSQL ayrıca açık olmalıdır.
+
+**Tek komutla (önerilen):** proje kök klasöründe
+
+```bash
+npm install          # ilk seferde: concurrently paketini kurar
+npm run install:all  # ilk seferde: altı klasörün bağımlılıklarını kurar
+npm run dev          # 4 servis + Gateway + arayüz aynı terminalde başlar
+```
+
+Her satırın başında hangi programdan geldiği yazar (`[hava]`, `[soap]`, `[grpc]`, `[tanima]`, `[backend]`, `[web]`). Ctrl+C hepsini kapatır. Bir servis çökerse diğerleri çalışmaya devam eder; böylece H-05 (Hava Servisi kapalıyken uygulamanın devam etmesi) canlı gösterilebilir. Tüm servis testleri: `npm test`.
+
+**Ayrı ayrı:** her servis ayrı bir terminalde çalışır.
 
 ```bash
 # 1) Hava Servisi (harici paket yok)
@@ -189,4 +201,4 @@ Tümü `Authorization: Bearer <token>` ister.
 
 `.env` içinde `WEATHER_REFRESH_INTERVAL_MIN=60` verilirse Gateway hava verisini saatte bir kendiliğinden yeniler.
 
-Not: Risk eşikleri ve hava uyarı sınırları genel tarım bilgisine dayalı yaklaşık değerlerdir; teşhis sonuçları tahmindir, kesin botanik karar değildir.
+Not: Risk eşikleri ve hava uyarı sınırları genel tarım bilgisine dayalı yaklaşık değerlerdir; teşhis sonuçları tahmindir, kesin botanik karar değildir.
