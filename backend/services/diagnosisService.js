@@ -53,6 +53,10 @@ async function addDiagnosis(payload, currentUser) {
       ? Number(payload.disease_id)
       : null;
   const imagePath = typeof payload.image_path === 'string' ? payload.image_path.trim() : '';
+  const imageBase64 =
+    typeof payload.image_base64 === 'string' && payload.image_base64.trim()
+      ? payload.image_base64.trim()
+      : null;
 
   if (!Number.isInteger(userPlantId) || userPlantId <= 0) {
     const err = new Error('Geçerli bir user_plant_id girilmelidir.');
@@ -95,6 +99,7 @@ async function addDiagnosis(payload, currentUser) {
     ragResult = await ragClient.requestDiseaseDiagnosis({
       user_plant_id: userPlantId,
       image_path: imagePath,
+      ...(imageBase64 ? { image_base64: imageBase64 } : {}),
       user_id: currentUserId ?? ownerId,
     });
   }

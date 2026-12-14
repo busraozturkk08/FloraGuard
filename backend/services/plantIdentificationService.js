@@ -94,6 +94,10 @@ async function addIdentification(payload, currentUser) {
       ? Number(payload.species_id)
       : null;
   const imagePath = typeof payload.image_path === 'string' ? payload.image_path.trim() : '';
+  const imageBase64 =
+    typeof payload.image_base64 === 'string' && payload.image_base64.trim()
+      ? payload.image_base64.trim()
+      : null;
 
   if (rawSpeciesId !== null && (!Number.isInteger(rawSpeciesId) || rawSpeciesId <= 0)) {
     const err = new Error('Geçerli bir species_id girilmelidir.');
@@ -117,6 +121,7 @@ async function addIdentification(payload, currentUser) {
     ragResult = await ragClient.requestPlantIdentification({
       user_id: targetUserId,
       image_path: imagePath,
+      ...(imageBase64 ? { image_base64: imageBase64 } : {}),
     });
   }
 

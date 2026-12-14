@@ -70,7 +70,7 @@ async function createIdentification({
     image_path,
     llm_raw_result ? JSON.stringify(llm_raw_result) : null,
     confidence !== undefined && confidence !== null ? confidence : null,
-    status || 'pending',
+    status || 'not_recognized',
   ];
   const { rows } = await pool.query(query, values);
   return rows[0];
