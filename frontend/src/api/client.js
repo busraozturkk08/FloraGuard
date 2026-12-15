@@ -74,7 +74,14 @@ export const riskApi = {
 
 export const diagnosisApi = {
   history: (plantId) => http.get(`/symptom-diagnosis/plants/${plantId}/history`).then(unwrap),
+  // Fotoğrafla teşhis (Gateway -> Tanıma Servisi). Görsel büyük olabileceği için süre daha uzun.
+  photo: (user_plant_id, image_base64) =>
+    http.post('/diagnoses', { user_plant_id, source: 'photo', image_base64 }, { timeout: 30000 }).then(unwrap),
 }
+
+// Gateway'in sakladığı dosyalar (ör. uploads/xxx.jpg) için tam adres
+export const dosyaUrl = (yol) =>
+  `${(import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/api\/?$/, '')}/${yol}`
 
 // Belirtiyle teşhis (Gateway -> SOAP Teşhis Servisi)
 export const symptomApi = {

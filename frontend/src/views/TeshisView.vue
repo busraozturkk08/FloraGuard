@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { plantsApi, symptomApi, diagnosisApi } from '@/api/client'
+import { plantsApi, symptomApi, diagnosisApi, dosyaUrl } from '@/api/client'
 import { kisaTarih, teshisKaynak } from '@/utils/format'
 
 const route = useRoute()
@@ -21,6 +21,76 @@ const cozumler = ref({}) // disease_id -> adımlar
 const kayitMesaj = ref('')
 const kayitHata = ref('')
 const gecmis = ref([])
+
+// ---- Fotoğrafla teşhis (D-03, D-04, D-05) ----
+const mod = ref('belirti') // 'foto' | 'belirti'
+const MAX_MB = 5
+const foto = ref(null) // { dosya, onizleme, base64 }
+const fotoHata = ref('')
+const fotoSonuc = ref(null) // { kayit, hastalik, adimlar, sahte }
+
+function fotoSec(e) {
+  fotoHata.value = ''
+  fotoSonuc.value = null
+  const dosya = e.target.files?.[0]
+  e.target.value = '' // aynı dosya yeniden seçilebilsin
+  if (!dosya) return
+  // Asıl kontrol Gateway'de; burada kullanıcıyı boşuna bekletmemek için erken uyarı
+  if (!['image/jpeg', 'image/png'].includes(dosya.type)) {
+    fotoHata.value = 'Yalnızca JPEG ve PNG fotoğraflar kabul edilir.'
+    return
+  }
+  if (dosya.size > MAX_MB * 1024 * 1024) {
+    fotoHata.value = `Fotoğraf en fazla ${MAX_MB} MB olabilir (seçilen: ${(dosya.size / 1024 / 1024).toFixed(1)} MB).`
+    return
+  }
+  if (foto.value?.onizleme) URL.revokeObjectURL(foto.value.onizleme)
+  const okuyucu = new FileReader()
+  okuyucu.onload = () => {
+    foto.value = { dosya, onizleme: URL.createObjectURL(dosya), base64: okuyucu.result }
+  }
+  okuyucu.onerror = () => (fotoHata.value = 'Fotoğraf okunamadı.')
+  okuyucu.readAsDataURL(dosya)
+}
+
+function fotoTemizle() {
+  if (foto.value?.onizleme) URL.revokeObjectURL(foto.value.onizleme)
+  foto.value = null
+  fotoSonuc.value = null
+  fotoHata.value = ''
+}
+
+async function fotoylaTeshis() {
+  fotoHata.value = ''
+  fotoSonuc.value = null
+  running.value = true
+  try {
+    const kayit = await diagnosisApi.photo(bitkiId.value, foto.value.base64)
+    const ham = kayit.llm_raw_result?.data ?? kayit.llm_raw_result ?? {}
+    let cozum = null
+    if (kayit.status === 'diagnosed' && kayit.disease_id) {
+      try {
+        cozum = await symptomApi.solution(kayit.disease_id) // D-02: çözüm adımları (SOAP)
+      } catch {
+        cozum = null
+      }
+    }
+    fotoSonuc.value = {
+      kayit,
+      hastalik: cozum?.disease_name ?? null,
+      aciklama: cozum?.description ?? null,
+      adimlar: cozum?.steps ?? [],
+      sahte: ham.source === 'mock',
+    }
+    await loadGecmis() // kayıt Gateway tarafından zaten yapıldı (D-06)
+  } catch (e) {
+    fotoHata.value = e.response?.status === 503
+      ? 'Fotoğraf servisine şu an ulaşılamıyor. Belirtiyle teşhisi kullanabilirsin.'
+      : e.userMessage
+  } finally {
+    running.value = false
+  }
+}
 
 const bolgeAdi = { leaf: 'Yaprak', stem: 'Gövde', root: 'Kök', whole_plant: 'Bitkinin geneli' }
 const gruplar = computed(() => {
@@ -131,11 +201,33 @@ async function teshisEt() {
         <div class="note">Bitki seçersen sonuç geçmişine kaydedilir ve türüne yatkın hastalıklar öne çıkar.</div>
       </div>
 
-      <div class="chips">
-        <button class="tab" disabled title="Fotoğraflı teşhis servis bağlantısı hazır olunca açılacak" style="opacity:.55;cursor:default">Fotoğrafla</button>
-        <button class="tab on">Belirtiyle</button>
+      <div class="chips" role="tablist">
+        <button class="tab" :class="{ on: mod === 'foto' }" role="tab" :aria-selected="mod === 'foto'" @click="mod = 'foto'">Fotoğrafla</button>
+        <button class="tab" :class="{ on: mod === 'belirti' }" role="tab" :aria-selected="mod === 'belirti'" @click="mod = 'belirti'">Belirtiyle</button>
       </div>
 
+      <!-- Fotoğrafla teşhis -->
+      <template v-if="mod === 'foto'">
+        <div v-if="!bitkiId" class="info">Fotoğrafla teşhis sonucu bitkinin geçmişine kaydedilir; önce yukarıdan bir bitki seç.</div>
+        <label class="field" style="cursor:pointer">
+          <span style="font-weight:600;font-size:13px">Hastalıklı bölgenin fotoğrafı</span>
+          <input type="file" accept="image/jpeg,image/png" class="inp" style="padding-top:10px" @change="fotoSec" />
+          <span class="note">JPEG veya PNG, en fazla {{ MAX_MB }} MB. Yaprağı yakından ve iyi ışıkta çek.</span>
+        </label>
+        <div v-if="foto" style="display:flex;gap:12px;align-items:center">
+          <img :src="foto.onizleme" alt="Seçilen fotoğraf" style="width:96px;height:96px;object-fit:cover;border-radius:10px" />
+          <div class="note">{{ foto.dosya.name }} · {{ Math.round(foto.dosya.size / 1024) }} KB
+            <div><button class="btn2" style="min-height:32px;margin-top:6px" @click="fotoTemizle">Kaldır</button></div>
+          </div>
+        </div>
+        <div v-if="fotoHata" class="err" role="alert">{{ fotoHata }}</div>
+        <button class="btn" :disabled="!foto || !bitkiId || running" @click="fotoylaTeshis">
+          {{ running ? 'Fotoğraf inceleniyor…' : 'Fotoğrafla Teşhis Et' }}
+        </button>
+      </template>
+
+      <!-- Belirtiyle teşhis -->
+      <template v-else>
       <div v-for="g in gruplar" :key="g.part">
         <div style="font-weight:600;font-size:13px;margin-bottom:8px">{{ g.ad }}</div>
         <div class="chips">
@@ -151,9 +243,39 @@ async function teshisEt() {
         {{ running ? 'Teşhis ediliyor…' : `Teşhis Et${secili.length ? ` (${secili.length} belirti)` : ''}` }}
       </button>
       <div v-if="!secili.length" class="note">Başlamak için en az bir belirti seç.</div>
+      </template>
     </div>
 
     <div class="col2">
+      <!-- Fotoğrafla teşhis sonucu -->
+      <div v-if="mod === 'foto' && fotoSonuc" class="card">
+        <div style="display:flex;gap:14px;align-items:flex-start">
+          <img :src="dosyaUrl(fotoSonuc.kayit.image_path)" alt="Teşhis edilen fotoğraf" style="width:88px;height:88px;object-fit:cover;border-radius:10px" />
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+              <h2 style="margin:0">
+                <template v-if="fotoSonuc.kayit.status === 'diagnosed'">{{ fotoSonuc.hastalik || 'Hastalık bulundu' }}</template>
+                <template v-else-if="fotoSonuc.kayit.status === 'healthy'">Sağlıklı görünüyor</template>
+                <template v-else>Tanınamadı</template>
+              </h2>
+              <span v-if="fotoSonuc.kayit.confidence != null" class="badge o">%{{ Math.round(fotoSonuc.kayit.confidence * 100) }}</span>
+            </div>
+            <span v-if="fotoSonuc.sahte" class="badge b" style="margin-top:6px;display:inline-block" title="PLANT_ID_API_KEY tanımlı değil; Tanıma Servisi sabit örnek sonuç döndürüyor">Sahte mod · örnek sonuç</span>
+          </div>
+        </div>
+        <div v-if="fotoSonuc.kayit.status === 'not_recognized'" class="sub" style="margin-top:12px">
+          Fotoğraftan güvenilir bir sonuç çıkmadı. Daha net bir fotoğraf dene ya da
+          <a href="#" @click.prevent="mod = 'belirti'">belirtiyle teşhis et</a>.
+        </div>
+        <div v-if="fotoSonuc.aciklama" style="font-size:14px;margin:12px 0 8px;color:#3E4C43">{{ fotoSonuc.aciklama }}</div>
+        <template v-if="fotoSonuc.adimlar.length">
+          <div style="font-weight:600;font-size:14px;margin-bottom:6px">Çözüm adımları</div>
+          <ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.7"><li v-for="(a, k) in fotoSonuc.adimlar" :key="k">{{ a }}</li></ol>
+        </template>
+        <div class="note" style="margin-top:10px">Bu sonuç tahmindir, kesin karar değildir. Sonuç bitkinin teşhis geçmişine kaydedildi.</div>
+      </div>
+
+      <template v-if="mod === 'belirti'">
       <div v-if="sonuc && sonuc.low_confidence" class="card" style="background:#FEF0DC;border-color:#F3D9AE;color:#8A4B08" role="status">
         <b>Sistem emin değil.</b> {{ sonuc.message }}
       </div>
@@ -181,6 +303,7 @@ async function teshisEt() {
 
       <div v-if="kayitMesaj" class="info" role="status">{{ kayitMesaj }}</div>
       <div v-if="kayitHata" class="err" role="alert">{{ kayitHata }}</div>
+      </template>
 
       <div v-if="bitkiId" class="card">
         <h2>Teşhis geçmişi</h2>
