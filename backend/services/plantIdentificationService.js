@@ -1,5 +1,6 @@
 const plantIdentificationRepository = require('../repositories/plantIdentificationRepository');
 const ragClient = require('./ragClient');
+const { decodeImage, saveImage } = require('../utils/imageStore');
 const {
   VALID_IDENTIFICATION_STATUSES,
   normalizeConfidence,
@@ -93,11 +94,13 @@ async function addIdentification(payload, currentUser) {
     payload.species_id !== undefined && payload.species_id !== null && payload.species_id !== ''
       ? Number(payload.species_id)
       : null;
-  const imagePath = typeof payload.image_path === 'string' ? payload.image_path.trim() : '';
-  const imageBase64 =
+  // Fotoğraf gönderildiyse yol sunucuda üretilir; istemcinin image_path'i yalnızca fotoğraf yoksa kullanılır.
+  const image =
     typeof payload.image_base64 === 'string' && payload.image_base64.trim()
-      ? payload.image_base64.trim()
+      ? decodeImage(payload.image_base64)
       : null;
+  const imageBase64 = image ? image.base64 : null;
+  let imagePath = !image && typeof payload.image_path === 'string' ? payload.image_path.trim() : '';
 
   if (rawSpeciesId !== null && (!Number.isInteger(rawSpeciesId) || rawSpeciesId <= 0)) {
     const err = new Error('Geçerli bir species_id girilmelidir.');
@@ -105,8 +108,8 @@ async function addIdentification(payload, currentUser) {
     throw err;
   }
 
-  if (!imagePath) {
-    const err = new Error('Görsel yolu (image_path) girilmelidir.');
+  if (!imagePath && !image) {
+    const err = new Error('Fotoğraf (image_base64) gönderilmelidir.');
     err.statusCode = 400;
     throw err;
   }
@@ -120,7 +123,7 @@ async function addIdentification(payload, currentUser) {
   if (!hasPrecomputedResult && process.env.RAG_SERVICE_URL) {
     ragResult = await ragClient.requestPlantIdentification({
       user_id: targetUserId,
-      image_path: imagePath,
+      ...(imagePath ? { image_path: imagePath } : {}),
       ...(imageBase64 ? { image_base64: imageBase64 } : {}),
     });
   }
@@ -170,6 +173,11 @@ async function addIdentification(payload, currentUser) {
   const speciesId =
     rawSpeciesId ??
     (ragSpeciesId && Number.isInteger(ragSpeciesId) && ragSpeciesId > 0 ? ragSpeciesId : null);
+
+  // Dosya, servis başarılı cevap verdikten sonra yazılır; servis hata verirse diskte sahipsiz dosya kalmaz.
+  if (image) {
+    imagePath = await saveImage(image);
+  }
 
   return plantIdentificationRepository.createIdentification({
     user_id: targetUserId,

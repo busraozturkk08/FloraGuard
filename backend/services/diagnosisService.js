@@ -1,6 +1,7 @@
 const diagnosisRepository = require('../repositories/diagnosisRepository');
 const userPlantRepository = require('../repositories/userPlantRepository');
 const ragClient = require('./ragClient');
+const { decodeImage, saveImage } = require('../utils/imageStore');
 const { getOwnedPlant } = require('./plantAccess');
 const {
   VALID_DIAGNOSIS_STATUSES,
@@ -60,13 +61,15 @@ async function addDiagnosis(payload, currentUser) {
     typeof payload.source === 'string' && payload.source.trim()
       ? payload.source.trim().toLowerCase()
       : 'photo';
-  const imagePath =
-    typeof payload.image_path === 'string' && payload.image_path.trim()
-      ? payload.image_path.trim()
-      : null;
-  const imageBase64 =
+  // Fotoğraf gönderildiyse yol sunucuda üretilir; istemcinin image_path'i yalnızca fotoğraf yoksa kullanılır.
+  const image =
     typeof payload.image_base64 === 'string' && payload.image_base64.trim()
-      ? payload.image_base64.trim()
+      ? decodeImage(payload.image_base64)
+      : null;
+  const imageBase64 = image ? image.base64 : null;
+  let imagePath =
+    !image && typeof payload.image_path === 'string' && payload.image_path.trim()
+      ? payload.image_path.trim()
       : null;
 
   if (!Number.isInteger(userPlantId) || userPlantId <= 0) {
@@ -89,8 +92,8 @@ async function addDiagnosis(payload, currentUser) {
     throw err;
   }
 
-  if (rawSource === 'photo' && !imagePath) {
-    const err = new Error('Fotoğraflı teşhis için görsel yolu (image_path) girilmelidir.');
+  if (rawSource === 'photo' && !imagePath && !image) {
+    const err = new Error('Fotoğraflı teşhis için fotoğraf (image_base64) gönderilmelidir.');
     err.statusCode = 400;
     throw err;
   }
@@ -117,7 +120,7 @@ async function addDiagnosis(payload, currentUser) {
   if (!hasPrecomputedResult && rawSource === 'photo' && process.env.RAG_SERVICE_URL) {
     ragResult = await ragClient.requestDiseaseDiagnosis({
       user_plant_id: userPlantId,
-      image_path: imagePath,
+      ...(imagePath ? { image_path: imagePath } : {}),
       ...(imageBase64 ? { image_base64: imageBase64 } : {}),
       user_id: currentUserId ?? ownerId,
     });
@@ -168,6 +171,11 @@ async function addDiagnosis(payload, currentUser) {
   const diseaseId =
     rawDiseaseId ??
     (ragDiseaseId && Number.isInteger(ragDiseaseId) && ragDiseaseId > 0 ? ragDiseaseId : null);
+
+  // Dosya, servis başarılı cevap verdikten sonra yazılır; servis hata verirse diskte sahipsiz dosya kalmaz.
+  if (rawSource === 'photo' && image) {
+    imagePath = await saveImage(image);
+  }
 
   return diagnosisRepository.createDiagnosis({
     user_plant_id: userPlantId,
