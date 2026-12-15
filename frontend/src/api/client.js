@@ -79,6 +79,11 @@ export const diagnosisApi = {
     http.post('/diagnoses', { user_plant_id, source: 'photo', image_base64 }, { timeout: 30000 }).then(unwrap),
 }
 
+// Fotoğraftan tür tanıma (Gateway -> Tanıma Servisi); sonuç Gateway'de kaydedilir
+export const identificationApi = {
+  identify: (image_base64) => http.post('/identifications', { image_base64 }, { timeout: 30000 }).then(unwrap),
+}
+
 // Gateway'in sakladığı dosyalar (ör. uploads/xxx.jpg) için tam adres
 export const dosyaUrl = (yol) =>
   `${(import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/api\/?$/, '')}/${yol}`

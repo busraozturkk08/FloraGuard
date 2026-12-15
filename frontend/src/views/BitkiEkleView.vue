@@ -1,12 +1,13 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { speciesApi, locationsApi, plantsApi } from '@/api/client'
 import { isikMetni } from '@/utils/format'
 
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
 
 const species = ref([])
 const locations = ref([])
@@ -24,6 +25,8 @@ onMounted(async () => {
   try {
     const [sp, loc] = await Promise.all([speciesApi.list(), locationsApi.list()])
     species.value = sp
+    // Bitki Tanıma ekranından gelindiyse (?tur=ID) tanınan tür önceden seçili gelir
+    if (route.query.tur && sp.some((s) => String(s.id) === String(route.query.tur))) speciesId.value = Number(route.query.tur)
     locations.value = loc.filter((l) => l.user_id === auth.user.id)
     locationId.value = locations.value.length ? locations.value[0].id : 'yeni'
   } catch (e) {

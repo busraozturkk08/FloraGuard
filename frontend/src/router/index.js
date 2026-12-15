@@ -3,7 +3,6 @@ import { useAuthStore } from '@/stores/auth'
 import AppLayout from '@/layouts/AppLayout.vue'
 
 // Henüz kodlanmamış ekranlar için geçici sayfa
-const Placeholder = () => import('@/views/PlaceholderView.vue')
 
 const user = { requiresAuth: true, role: 'user' }
 const admin = { requiresAuth: true, role: 'admin' }
@@ -24,7 +23,7 @@ const routes = [
       { path: 'sulama-takvimi', name: 'sulama', component: () => import('@/views/SulamaView.vue'), meta: { ...user, title: 'Sulama Takvimi', req: 'S-01..S-07' } },
       { path: 'hava', name: 'hava', component: () => import('@/views/HavaView.vue'), meta: { ...user, title: 'Hava Durumu', req: 'H-01..H-05' } },
       { path: 'teshis', name: 'teshis', component: () => import('@/views/TeshisView.vue'), meta: { ...user, title: 'Teşhis', req: 'D-01..D-08' } },
-      { path: 'bitki-tanima', name: 'tanima', component: Placeholder, meta: { ...user, title: 'Bitki Tanıma', req: 'N-01, N-02, N-04' } },
+      { path: 'bitki-tanima', name: 'tanima', component: () => import('@/views/BitkiTanimaView.vue'), meta: { ...user, title: 'Bitki Tanıma', req: 'N-01, N-02, N-04' } },
 
       { path: 'yonetici/turler', name: 'y-turler', component: () => import('@/views/YoneticiTurlerView.vue'), meta: { ...admin, title: 'Bitki Türleri', req: 'Y-01' } },
       { path: 'yonetici/hastaliklar', name: 'y-hastaliklar', component: () => import('@/views/YoneticiHastaliklarView.vue'), meta: { ...admin, title: 'Hastalıklar', req: 'Y-02' } },
