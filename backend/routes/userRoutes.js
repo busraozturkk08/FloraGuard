@@ -8,4 +8,4 @@ router.get('/', authenticateToken, authorizeRoles('admin'), userController.listU
 router.post('/', userController.register);
 router.post('/login', userController.login);
 
-module.exports = router;
+module.exports = router;

@@ -201,4 +201,4 @@ Tümü `Authorization: Bearer <token>` ister.
 
 `.env` içinde `WEATHER_REFRESH_INTERVAL_MIN=60` verilirse Gateway hava verisini saatte bir kendiliğinden yeniler.
 
-Not: Risk eşikleri ve hava uyarı sınırları genel tarım bilgisine dayalı yaklaşık değerlerdir; teşhis sonuçları tahmindir, kesin botanik karar değildir.
+Not: Risk eşikleri ve hava uyarı sınırları genel tarım bilgisine dayalı yaklaşık değerlerdir; teşhis sonuçları tahmindir, kesin botanik karar değildir.

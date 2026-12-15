@@ -10,4 +10,4 @@ router.get('/', authorizeRoles('admin'), diagnosisController.listDiagnoses);
 router.get('/:id', diagnosisController.getDiagnosis);
 router.post('/', diagnosisController.createDiagnosis);
 
-module.exports = router;
+module.exports = router;

@@ -12,4 +12,4 @@ router.get('/species/:speciesId', speciesDiseaseController.listBySpecies);
 router.post('/', authorizeRoles('admin'), speciesDiseaseController.createSpeciesDisease);
 router.delete('/', authorizeRoles('admin'), speciesDiseaseController.removeSpeciesDisease);
 
-module.exports = router;
+module.exports = router;
