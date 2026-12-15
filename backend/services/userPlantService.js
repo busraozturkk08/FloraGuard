@@ -1,4 +1,5 @@
 const userPlantRepository = require('../repositories/userPlantRepository');
+const { getOwnedPlant } = require('./plantAccess');
 
 function extractUserId(user) {
   const id = Number(user?.id ?? user?.userId ?? user?.sub);
@@ -134,7 +135,33 @@ async function getPlantsNeedingWater(userId, currentUser = null) {
   return userPlantRepository.findPlantsNeedingWater(numericUserId);
 }
 
+async function updateWateringInterval(id, payload, currentUser) {
+  const numericId = Number(id);
+  if (!Number.isInteger(numericId) || numericId <= 0) {
+    const err = new Error('Geçersiz bitki ID değeri.');
+    err.statusCode = 400;
+    throw err;
+  }
+  if (!payload || !Object.prototype.hasOwnProperty.call(payload, 'watering_interval_days')) {
+    const err = new Error('Güncellenecek alan (watering_interval_days) gönderilmedi.');
+    err.statusCode = 400;
+    throw err;
+  }
+  const raw = payload.watering_interval_days;
+  const days = raw === null || raw === '' ? null : Number(raw);
+  if (days !== null && (!Number.isInteger(days) || days <= 0)) {
+    const err = new Error("Sulama aralığı 0'dan büyük bir tam sayı olmalıdır (türün varsayılanına dönmek için null).");
+    err.statusCode = 400;
+    throw err;
+  }
+
+  await getOwnedPlant(numericId, currentUser); // yoksa 404, başkasınınsa 403
+  await userPlantRepository.updateWateringInterval(numericId, days);
+  return userPlantRepository.findUserPlantById(numericId);
+}
+
 module.exports = {
+  updateWateringInterval,
   getAllUserPlants,
   getUserPlantById,
   addUserPlant,

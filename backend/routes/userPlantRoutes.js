@@ -10,5 +10,6 @@ router.get('/', userPlantController.listPlants);
 router.get('/needing-water/:userId', userPlantController.listPlantsNeedingWater);
 router.get('/:id', userPlantController.getPlant);
 router.post('/', userPlantController.createPlant);
+router.patch('/:id', userPlantController.updatePlant);
 
 module.exports = router;
