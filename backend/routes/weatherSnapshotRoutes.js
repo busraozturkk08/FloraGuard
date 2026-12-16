@@ -12,4 +12,4 @@ router.get('/latest', weatherSnapshotController.latestSnapshot);
 // Elle hava kaydı eklemek trigger'ı tetikler (risk uyarısı üretir); yalnızca yönetici.
 router.post('/', authorizeRoles('admin'), weatherSnapshotController.createSnapshot);
 
-module.exports = router;
+module.exports = router;

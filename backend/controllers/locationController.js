@@ -31,4 +31,4 @@ module.exports = {
   listLocations,
   getLocation,
   createLocation,
-};
+};

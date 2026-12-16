@@ -122,7 +122,17 @@ async function findLocationOwnerId(locationId) {
   return rows[0] ? Number(rows[0].user_id) : null;
 }
 
+// NULL verilirse bitki, türün varsayılan sulama aralığını kullanır.
+async function updateWateringInterval(id, days) {
+  const { rowCount } = await pool.query(
+    'UPDATE user_plants SET watering_interval_days = $1 WHERE id = $2',
+    [days, id]
+  );
+  return rowCount > 0;
+}
+
 module.exports = {
+  updateWateringInterval,
   findAllUserPlants,
   findUserPlantById,
   createUserPlant,

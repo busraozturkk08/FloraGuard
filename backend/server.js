@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 const cors = require('cors');
 require('dotenv').config();
 const pool = require('./config/db');
@@ -24,7 +25,13 @@ const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 app.use(cors());
+// Fotoğraf alan iki uç büyük gövde (base64 görsel) kabul eder; diğer tüm uçlar varsayılan 100 KB sınırında kalır.
+const photoJson = express.json({ limit: '8mb' });
+app.use('/api/diagnoses', photoJson);
+app.use('/api/identifications', photoJson);
 app.use(express.json());
+// Kaydedilen fotoğraflar (dosya adları rastgele UUID; tahmin edilemez)
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'), { fallthrough: false }));
 
 app.get('/health', async (req, res) => {
   try {

@@ -31,4 +31,4 @@ module.exports = {
   listDiagnoses,
   getDiagnosis,
   createDiagnosis,
-};
+};

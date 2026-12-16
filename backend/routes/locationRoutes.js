@@ -10,4 +10,4 @@ router.get('/', locationController.listLocations);
 router.get('/:id', locationController.getLocation);
 router.post('/', locationController.createLocation);
 
-module.exports = router;
+module.exports = router;

@@ -18,7 +18,27 @@ async function getDisease(req, res, next) {
   }
 }
 
+async function createDisease(req, res, next) {
+  try {
+    const data = await diseaseService.addDisease(req.body);
+    res.status(201).json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function updateDisease(req, res, next) {
+  try {
+    const data = await diseaseService.updateDisease(req.params.id, req.body);
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
+  createDisease,
+  updateDisease,
   listDiseases,
   getDisease,
 };
