@@ -15,23 +15,23 @@ FROM users;
 
 -- 2) Kullanıcı bitkilerinin ayrıntılı görünümü
 CREATE OR REPLACE VIEW v_user_plants_detail AS
-SELECT
-    up.id            AS user_plant_id,
-    up.nickname,
-    s.common_name    AS species_name,
-    s.watering_interval_days,
-    s.habitat,
-    l.name           AS location_name,
-    l.location_type,
-    l.city,
-    u.full_name      AS owner_name,
-    up.planted_at,
-    up.last_watered_at,
-    up.is_active
+SELECT up.id AS user_plant_id,
+       up.nickname,
+       s.common_name AS species_name,
+       COALESCE(up.watering_interval_days, s.watering_interval_days) AS watering_interval_days,
+       s.habitat,
+       l.name AS location_name,
+       l.location_type,
+       l.city,
+       u.full_name AS owner_name,
+       up.planted_at,
+       up.last_watered_at,
+       up.is_active,
+       s.watering_interval_days AS species_watering_interval_days
 FROM user_plants up
-JOIN species   s ON s.id = up.species_id
+JOIN species s ON s.id = up.species_id
 JOIN locations l ON l.id = up.location_id
-JOIN users     u ON u.id = l.user_id;
+JOIN users u ON u.id = l.user_id;
 
 -- 3) Bitki başına sulama özeti (hiç sulanmamış bitkiler de görünür)
 CREATE OR REPLACE VIEW v_watering_summary AS
