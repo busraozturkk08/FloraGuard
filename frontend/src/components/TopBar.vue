@@ -72,6 +72,10 @@ onBeforeUnmount(() => document.removeEventListener('click', disTiklama))
                 <span class="badge g">Sulama</span>
                 <div style="margin-top:4px">Bugün sulanması gereken {{ bildirim.sulama }} bitki var.</div>
               </RouterLink>
+              <RouterLink v-for="h in bildirim.hatirlatma" :key="h.key" :to="`/bitkilerim/${h.plantId}`">
+                <span class="badge g">Hatırlatma</span>
+                <div style="margin-top:4px"><b>{{ h.bitki }}</b>: {{ h.mesaj }}</div>
+              </RouterLink>
               <RouterLink v-for="r in bildirim.riskler" :key="r.key" :to="`/bitkilerim/${r.plantId}`">
                 <span class="badge o">{{ r.hastalik }} riski</span>
                 <div style="margin-top:4px"><b>{{ r.bitki }}</b> · {{ r.zaman }}</div>

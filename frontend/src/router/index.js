@@ -3,6 +3,7 @@ import { useAuthStore } from '@/stores/auth'
 import AppLayout from '@/layouts/AppLayout.vue'
 
 // Henüz kodlanmamış ekranlar için geçici sayfa
+const Placeholder = () => import('@/views/PlaceholderView.vue')
 
 const user = { requiresAuth: true, role: 'user' }
 const admin = { requiresAuth: true, role: 'admin' }

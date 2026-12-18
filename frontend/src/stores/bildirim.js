@@ -1,14 +1,14 @@
 import { defineStore } from 'pinia'
-import { plantsApi, riskApi, weatherApi } from '@/api/client'
+import { plantsApi, riskApi, weatherApi, reminderApi } from '@/api/client'
 import { useAuthStore } from './auth'
-import { tarihEtiketi, uyariMesaji } from '@/utils/format'
+import { tarihEtiketi, uyariMesaji, gunFarki } from '@/utils/format'
 
 // Bildirim zili için: bugün sulanacaklar, hava x hastalık riskleri, hava uyarıları.
 // NOT: Hatırlatma (M-02) ucu backend'de hazır olunca buraya eklenecek.
 export const useBildirimStore = defineStore('bildirim', {
-  state: () => ({ sulama: 0, riskler: [], hava: [], yuklendi: 0, yukleniyor: false }),
+  state: () => ({ sulama: 0, hatirlatma: [], riskler: [], hava: [], yuklendi: 0, yukleniyor: false }),
   getters: {
-    sayi: (s) => (s.sulama > 0 ? 1 : 0) + s.riskler.length + s.hava.length,
+    sayi: (s) => (s.sulama > 0 ? 1 : 0) + s.hatirlatma.length + s.riskler.length + s.hava.length,
   },
   actions: {
     async yukle(zorla = false) {
@@ -17,13 +17,19 @@ export const useBildirimStore = defineStore('bildirim', {
       if (!zorla && Date.now() - this.yuklendi < 60000) return
       this.yukleniyor = true
       try {
-        const [bekleyen, tum] = await Promise.all([
+        const [bekleyen, tum, hat] = await Promise.all([
           plantsApi.needingWater(auth.user.id).catch(() => []),
           plantsApi.list().catch(() => []),
+          reminderApi.list().catch(() => []),
         ])
         this.sulama = bekleyen.length
         // GEÇİCİ: backend herkesin bitkisini döndürüyor (B-08), ad ile süzülüyor
         const benim = tum.filter((p) => p.owner_name === auth.user.full_name && p.is_active !== false)
+
+        const ad = Object.fromEntries(benim.map((p) => [p.user_plant_id, p.nickname]))
+        this.hatirlatma = hat
+          .filter((x) => gunFarki(x.remind_date) === 0)
+          .map((x) => ({ key: 'h' + x.id, plantId: x.user_plant_id, bitki: ad[x.user_plant_id] || 'Bitki', mesaj: x.message }))
 
         const sonuc = await Promise.allSettled(benim.map((p) => riskApi.plantForecast(p.user_plant_id)))
         const liste = []

@@ -36,9 +36,13 @@ export const teshisKaynak = (s) =>
 // Sulama tarihine kaç gün var? (geçmişse negatif, tarih yoksa null)
 export function gunFarki(iso) {
   if (!iso) return null
-  const d = new Date(iso)
+  // 'YYYY-MM-DD' yerel saat olarak okunur (saat dilimi kaymasın)
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(`${iso}T00:00:00`) : new Date(iso)
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   d.setHours(0, 0, 0, 0)
   return Math.round((d - today) / 86400000)
 }
+
+export const toprakMetni = { sandy: 'Kumlu', loamy: 'Tınlı (verimli)', peaty: 'Turbalı', well_drained: 'İyi süzülen', orchid_bark: 'Orkide kabuğu' }
+export const ortamMetni = { indoor: 'İç mekân', outdoor: 'Dış mekân', both: 'İç ve dış mekân' }

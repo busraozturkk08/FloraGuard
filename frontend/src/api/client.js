@@ -74,19 +74,7 @@ export const riskApi = {
 
 export const diagnosisApi = {
   history: (plantId) => http.get(`/symptom-diagnosis/plants/${plantId}/history`).then(unwrap),
-  // Fotoğrafla teşhis (Gateway -> Tanıma Servisi). Görsel büyük olabileceği için süre daha uzun.
-  photo: (user_plant_id, image_base64) =>
-    http.post('/diagnoses', { user_plant_id, source: 'photo', image_base64 }, { timeout: 30000 }).then(unwrap),
 }
-
-// Fotoğraftan tür tanıma (Gateway -> Tanıma Servisi); sonuç Gateway'de kaydedilir
-export const identificationApi = {
-  identify: (image_base64) => http.post('/identifications', { image_base64 }, { timeout: 30000 }).then(unwrap),
-}
-
-// Gateway'in sakladığı dosyalar (ör. uploads/xxx.jpg) için tam adres
-export const dosyaUrl = (yol) =>
-  `${(import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/api\/?$/, '')}/${yol}`
 
 // Belirtiyle teşhis (Gateway -> SOAP Teşhis Servisi)
 export const symptomApi = {
@@ -94,6 +82,17 @@ export const symptomApi = {
   diagnose: (payload) => http.post('/symptom-diagnosis/diagnose', payload).then(unwrap),
   solution: (diseaseId) => http.get(`/symptom-diagnosis/diseases/${diseaseId}/solution`).then(unwrap),
   save: (payload) => http.post('/symptom-diagnosis/save', payload).then(unwrap),
+}
+
+// Fotoğraflı tanıma ve teşhis (Gateway -> Tanıma Servisi). Plant.id yavaş olabilir, süre uzun.
+export const photoApi = {
+  identify: (image_base64) => http.post('/identifications', { image_base64 }, { timeout: 60000 }).then(unwrap),
+  diagnose: (user_plant_id, image_base64) =>
+    http.post('/diagnoses', { user_plant_id, image_base64, source: 'photo' }, { timeout: 60000 }).then(unwrap),
+}
+
+export const reminderApi = {
+  list: () => http.get('/reminders').then(unwrap),
 }
 
 export const wateringApi = {

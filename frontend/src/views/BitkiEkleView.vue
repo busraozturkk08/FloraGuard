@@ -1,9 +1,9 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { speciesApi, locationsApi, plantsApi } from '@/api/client'
-import { isikMetni } from '@/utils/format'
+import { isikMetni, toprakMetni, ortamMetni } from '@/utils/format'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -25,8 +25,8 @@ onMounted(async () => {
   try {
     const [sp, loc] = await Promise.all([speciesApi.list(), locationsApi.list()])
     species.value = sp
-    // Bitki Tanıma ekranından gelindiyse (?tur=ID) tanınan tür önceden seçili gelir
-    if (route.query.tur && sp.some((s) => String(s.id) === String(route.query.tur))) speciesId.value = Number(route.query.tur)
+    const q = Number(route.query.tur) // Bitki Tanıma sonucundan gelen tür
+    if (sp.some((s) => s.id === q)) speciesId.value = q
     locations.value = loc.filter((l) => l.user_id === auth.user.id)
     locationId.value = locations.value.length ? locations.value[0].id : 'yeni'
   } catch (e) {
@@ -134,6 +134,8 @@ async function kaydet() {
         <div class="sub" style="margin-bottom:8px">{{ tur.scientific_name }}</div>
         <div class="row"><span>Işık</span><b>{{ isikMetni[tur.light_need] || tur.light_need }}</b></div>
         <div class="row"><span>Sulama</span><b>{{ tur.watering_interval_days }} günde bir</b></div>
+        <div v-if="tur.soil_type" class="row"><span>Toprak</span><b>{{ toprakMetni[tur.soil_type] || tur.soil_type }}</b></div>
+        <div v-if="tur.habitat" class="row"><span>Ortam</span><b>{{ ortamMetni[tur.habitat] || tur.habitat }}</b></div>
         <div v-if="tur.min_temp_c != null" class="row"><span>En düşük sıcaklık</span><b>{{ tur.min_temp_c }}°C</b></div>
         <div v-if="tur.care_notes" class="sub" style="margin-top:10px">{{ tur.care_notes }}</div>
       </template>

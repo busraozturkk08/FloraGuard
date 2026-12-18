@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { speciesApi, adminApi, hataMesaji } from '@/api/client'
-import { isikMetni } from '@/utils/format'
+import { isikMetni, toprakMetni, ortamMetni } from '@/utils/format'
 
 const turler = ref([])
 const q = ref('')
@@ -10,7 +10,7 @@ const error = ref('')
 const duzenlenen = ref(null) // null = yeni tür
 const hata = ref('')
 const mesaj = ref('')
-const bos = () => ({ common_name: '', scientific_name: '', watering_interval_days: '', light_need: 'medium', min_temp_c: '', care_notes: '' })
+const bos = () => ({ common_name: '', scientific_name: '', watering_interval_days: '', light_need: 'medium', min_temp_c: '', care_notes: '', soil_type: '', habitat: 'indoor' })
 const form = ref(bos())
 
 async function yukle() {
@@ -33,6 +33,7 @@ function sec(t) {
   form.value = {
     common_name: t.common_name, scientific_name: t.scientific_name || '', watering_interval_days: t.watering_interval_days,
     light_need: t.light_need, min_temp_c: t.min_temp_c ?? '', care_notes: t.care_notes || '',
+    soil_type: t.soil_type || '', habitat: t.habitat || 'indoor',
   }
   hata.value = mesaj.value = ''
 }
@@ -47,12 +48,15 @@ async function kaydet() {
   if (!f.common_name.trim()) return (hata.value = 'Tür adı boş bırakılamaz.')
   const gun = Number(f.watering_interval_days)
   if (!Number.isInteger(gun) || gun <= 0) return (hata.value = "Sulama günü 0'dan büyük bir tam sayı olmalı.")
+  const govde = {
+    common_name: f.common_name.trim(), scientific_name: f.scientific_name.trim() || null,
+    watering_interval_days: gun, light_need: f.light_need,
+    min_temp_c: f.min_temp_c === '' ? null : Number(f.min_temp_c), care_notes: f.care_notes.trim() || null,
+  }
+  if (f.soil_type) govde.soil_type = f.soil_type // boşsa hiç gönderilmez (backend doğrulaması)
+  if (f.habitat) govde.habitat = f.habitat
   try {
-    await adminApi.saveSpecies(duzenlenen.value, {
-      common_name: f.common_name.trim(), scientific_name: f.scientific_name.trim() || null,
-      watering_interval_days: gun, light_need: f.light_need,
-      min_temp_c: f.min_temp_c === '' ? null : Number(f.min_temp_c), care_notes: f.care_notes.trim() || null,
-    })
+    await adminApi.saveSpecies(duzenlenen.value, govde)
     mesaj.value = 'Tür kaydedildi.'
     await yukle()
   } catch (e) {
@@ -87,6 +91,10 @@ onMounted(yukle)
       <div class="field"><label for="gun">Sulama günü</label><input id="gun" v-model="form.watering_interval_days" class="inp" type="number" min="1" /></div>
       <div class="field"><label for="isik">Işık</label>
         <select id="isik" v-model="form.light_need" class="inp"><option v-for="(v, k) in isikMetni" :key="k" :value="k">{{ v }}</option></select></div>
+      <div class="field"><label for="toprak">Toprak türü</label>
+        <select id="toprak" v-model="form.soil_type" class="inp"><option value="">Belirtilmedi</option><option v-for="(v, k) in toprakMetni" :key="k" :value="k">{{ v }}</option></select></div>
+      <div class="field"><label for="ortam">Ortam</label>
+        <select id="ortam" v-model="form.habitat" class="inp"><option v-for="(v, k) in ortamMetni" :key="k" :value="k">{{ v }}</option></select></div>
       <div class="field"><label for="sic">En düşük sıcaklık (°C)</label><input id="sic" v-model="form.min_temp_c" class="inp" type="number" /></div>
       <div class="field"><label for="not">Bakım notu</label><textarea id="not" v-model="form.care_notes" class="inp" style="min-height:84px;padding:10px 14px"></textarea></div>
       <div v-if="hata" class="err" role="alert">{{ hata }}</div>

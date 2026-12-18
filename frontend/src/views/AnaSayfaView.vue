@@ -1,8 +1,8 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
-import { plantsApi, wateringApi, weatherApi, riskApi } from '@/api/client'
-import { gunAdi, tarihEtiketi, uyariMesaji, uyariRozet } from '@/utils/format'
+import { plantsApi, wateringApi, weatherApi, riskApi, reminderApi } from '@/api/client'
+import { gunAdi, tarihEtiketi, uyariMesaji, uyariRozet, gunFarki } from '@/utils/format'
 
 const auth = useAuthStore()
 
@@ -13,6 +13,25 @@ const plantsError = ref('')
 const weatherError = ref('')
 const loading = ref(false)
 const busyId = ref(null)
+
+// ---- Bugünün hatırlatmaları (M-02) ----
+const hatirlatmalar = ref([])
+const hatirDurum = ref('yukleniyor') // yukleniyor | tamam | hata
+const hatirTur = { watering: 'Sulama', weather_watering: 'Hava' }
+
+async function loadHatirlatma() {
+  hatirDurum.value = 'yukleniyor'
+  try {
+    const [h, tum] = await Promise.all([reminderApi.list(), plantsApi.list().catch(() => [])])
+    const ad = Object.fromEntries(tum.map((p) => [p.user_plant_id, p.nickname]))
+    hatirlatmalar.value = h
+      .filter((x) => gunFarki(x.remind_date) === 0)
+      .map((x) => ({ ...x, bitki: ad[x.user_plant_id] || 'Bitki' }))
+    hatirDurum.value = 'tamam'
+  } catch {
+    hatirDurum.value = 'hata'
+  }
+}
 
 // ---- Hava x hastalık risk uyarıları (R-03, R-04, R-05) ----
 const riskler = ref([])
@@ -76,6 +95,7 @@ async function load() {
   }
   loading.value = false
   loadRisk()
+  loadHatirlatma()
 }
 
 async function sulandi(p) {
@@ -173,6 +193,22 @@ onMounted(() => {
             <button :class="ertele(p) ? 'btn2' : 'btn'" :disabled="busyId === p.user_plant_id" @click="sulandi(p)">Sulandı</button>
           </div>
           <div v-if="!loading && !plants.length && !plantsError" class="sub">Harika, her şey yolunda.</div>
+        </div>
+
+        <div class="card">
+          <h2>Bugünün hatırlatmaları</h2>
+          <div v-if="hatirDurum === 'yukleniyor'" class="sub">Yükleniyor…</div>
+          <div v-else-if="hatirDurum === 'hata'" class="info" role="status">
+            Hatırlatmalar şu an alınamadı.
+            <button class="btn2" style="margin-left:8px;min-height:36px" @click="loadHatirlatma">Tekrar dene</button>
+          </div>
+          <template v-else>
+            <div v-for="h in hatirlatmalar" :key="h.id" class="row">
+              <div><b>{{ h.bitki }}</b><div class="sub">{{ h.message }}</div></div>
+              <span class="badge g">{{ hatirTur[h.reminder_type] || 'Hatırlatma' }}</span>
+            </div>
+            <div v-if="!hatirlatmalar.length" class="sub">Bugün için hatırlatma yok.</div>
+          </template>
         </div>
 
         <div class="card">
