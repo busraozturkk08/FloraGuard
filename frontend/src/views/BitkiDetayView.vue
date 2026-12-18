@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/auth'
 import { plantsApi, speciesApi, speciesDiseasesApi, riskApi, diagnosisApi, wateringApi } from '@/api/client'
 import { sulamaMetni, isikMetni, kisaTarih, teshisKaynak, toprakMetni, ortamMetni } from '@/utils/format'
 import AppIcon from '@/components/AppIcon.vue'
+import SulamaFormu from '@/components/SulamaFormu.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -22,6 +23,7 @@ const loading = ref(true)
 const error = ref('')
 const actionError = ref('')
 const busy = ref(false)
+const sulamaFormu = ref(false)
 const silOnay = ref(false)
 
 async function loadPlant() {
@@ -84,12 +86,12 @@ async function load() {
 const riskli = (h) =>
   !!riskGunleri.value?.some((d) => d.risks?.some((r) => Number(r.disease_id) === Number(h.disease_id) && r.is_risky))
 
-async function sulandi() {
+async function sulandi(veri) {
   busy.value = true
   actionError.value = ''
   try {
-    // amount_ml backend'de zorunlu; şimdilik 250 ml varsayılan
-    await wateringApi.create({ user_plant_id: plant.value.user_plant_id, amount_ml: 250 })
+    await wateringApi.create({ user_plant_id: plant.value.user_plant_id, ...veri })
+    sulamaFormu.value = false
     await plantsApi.get(id.value).then((p) => (plant.value = p))
     await loadLogs()
   } catch (e) {
@@ -132,14 +134,15 @@ onMounted(load)
         </div>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn" :disabled="busy" @click="sulandi">Sulandı</button>
+        <button class="btn" :disabled="busy" @click="sulamaFormu = !sulamaFormu">Sulandı</button>
         <RouterLink :to="{ path: '/teshis', query: { bitki: plant.user_plant_id } }" class="btn2">Teşhis Et</RouterLink>
-        <button class="btn2" disabled title="Düzenleme backend ucu hazır olunca açılacak">Düzenle</button>
+        <RouterLink :to="`/bitkilerim/${plant.user_plant_id}/duzenle`" class="btn2">Düzenle</RouterLink>
         <button class="btn2" style="color:#9B1C14;border-color:#9B1C14" :disabled="busy" @click="silOnay = true">Sil</button>
       </div>
     </div>
 
     <div v-if="actionError" class="err" role="alert">{{ actionError }}</div>
+    <SulamaFormu v-if="sulamaFormu" :busy="busy" @kaydet="sulandi" @vazgec="sulamaFormu = false" />
 
     <div v-if="silOnay" class="card" style="border-color:#B3261E">
       <div style="font-weight:600;margin-bottom:6px">Bu bitki silinsin mi?</div>

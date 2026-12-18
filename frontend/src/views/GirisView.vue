@@ -11,6 +11,9 @@ const email = ref('')
 const password = ref('')
 const error = ref('')
 const loading = ref(false)
+// Oturum süresi dolduğunda client.js buraya bir mesaj bırakır
+const bilgi = ref(localStorage.getItem('fg_flash') || '')
+localStorage.removeItem('fg_flash')
 
 async function submit() {
   error.value = ''
@@ -30,6 +33,7 @@ async function submit() {
   <AuthShell promo="Tekrar hoş geldin">
     <div><h1>Giriş Yap</h1><div class="sub">Hesabına giriş yap.</div></div>
     <form style="display:contents" @submit.prevent="submit">
+      <div v-if="bilgi" class="info" role="status">{{ bilgi }}</div>
       <div v-if="error" class="err" role="alert">{{ error }}</div>
       <div class="field"><label for="email">E-posta</label><input id="email" v-model="email" class="inp" type="email" placeholder="ornek@mail.com" required /></div>
       <div class="field"><label for="sifre">Şifre</label><input id="sifre" v-model="password" class="inp" type="password" placeholder="Şifren" required /></div>

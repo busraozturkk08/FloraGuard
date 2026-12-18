@@ -30,6 +30,7 @@ http.interceptors.response.use(
     if (status === 401 && !err.config.url.includes('/users/login')) {
       localStorage.removeItem(TOKEN_KEY)
       localStorage.removeItem('fg_user')
+      localStorage.setItem('fg_flash', 'Oturum süren doldu, lütfen tekrar giriş yap.')
       if (window.location.pathname !== '/giris') window.location.href = '/giris'
     }
     return Promise.reject(err)
@@ -47,6 +48,8 @@ export const authApi = {
 
 export const plantsApi = {
   get: (id) => http.get(`/plants/${id}`).then(unwrap),
+  // Backend şu an PATCH'te yalnızca watering_interval_days kabul ediyor; ad ve konum için uç bekleniyor
+  update: (id, body) => http.patch(`/plants/${id}`, body).then(unwrap),
   remove: (id) => http.delete(`/plants/${id}`).then(unwrap),
   // Backend ucu henüz yok; sözleşme: PATCH /plants/:id  { watering_interval_days }
   updateInterval: (id, days) => http.patch(`/plants/${id}`, { watering_interval_days: days }).then(unwrap),

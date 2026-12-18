@@ -3,6 +3,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { plantsApi, wateringApi, weatherApi } from '@/api/client'
 import { sulamaMetni, gunFarki, kisaTarih } from '@/utils/format'
+import SulamaFormu from '@/components/SulamaFormu.vue'
 
 const auth = useAuthStore()
 const plants = ref([])
@@ -15,6 +16,7 @@ const tab = ref('bugun') // bugun | hafta | geciken
 const gun = ref(null) // haftalık şeritten seçilen gün (0..6)
 const secilenId = ref(null)
 const busyId = ref(null)
+const formId = ref(null) // miktar ve not formu açık olan bitki
 const yeniAralik = ref(null)
 const aralikMesaj = ref('')
 const aralikHata = ref('')
@@ -110,12 +112,12 @@ async function yenile() {
   await loadLogs()
 }
 
-async function sulandi(p) {
+async function sulandi(p, veri) {
   busyId.value = p.user_plant_id
   actionError.value = ''
   try {
-    // amount_ml backend'de zorunlu; şimdilik 250 ml varsayılan
-    await wateringApi.create({ user_plant_id: p.user_plant_id, amount_ml: 250 })
+    await wateringApi.create({ user_plant_id: p.user_plant_id, ...veri })
+    formId.value = null
     await yenile() // sonraki tarih backend tarafından hesaplanır (S-04)
   } catch (e) {
     actionError.value = e.userMessage
@@ -182,15 +184,18 @@ onMounted(load)
     <div class="grid2">
       <div class="card">
         <h2>Sulama listesi</h2>
-        <div v-for="p in liste" :key="p.user_plant_id" class="row" :style="secilen?.user_plant_id === p.user_plant_id ? 'background:#F6F8F3;margin:0 -12px;padding-left:12px;padding-right:12px;border-radius:10px' : ''">
+        <template v-for="p in liste" :key="p.user_plant_id">
+        <div class="row" :style="secilen?.user_plant_id === p.user_plant_id ? 'background:#F6F8F3;margin:0 -12px;padding-left:12px;padding-right:12px;border-radius:10px' : ''">
           <div style="cursor:pointer;flex:1" @click="secilenId = p.user_plant_id">
             <b>{{ p.nickname }}</b>
             <div class="sub">{{ p.location_name }} · Her {{ p.watering_interval_days }} günde bir</div>
             <span class="badge" :class="durum(p).cls">{{ durum(p).text }}</span>
             <span v-if="ertele(p)" class="badge b" style="margin-left:6px">Yağmur var, sulamayı ertele</span>
           </div>
-          <button :class="ertele(p) ? 'btn2' : 'btn'" :disabled="busyId === p.user_plant_id" @click="sulandi(p)">Sulandı</button>
+          <button :class="ertele(p) ? 'btn2' : 'btn'" :disabled="busyId === p.user_plant_id" @click="formId = formId === p.user_plant_id ? null : p.user_plant_id">Sulandı</button>
         </div>
+        <SulamaFormu v-if="formId === p.user_plant_id" :busy="busyId === p.user_plant_id" @kaydet="sulandi(p, $event)" @vazgec="formId = null" />
+        </template>
         <div v-if="!liste.length" class="sub">Bu görünümde sulanacak bitki yok.</div>
         <div class="note" style="margin-top:8px">"Sulandı"ya basınca sonraki tarih otomatik hesaplanır.</div>
       </div>
