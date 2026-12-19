@@ -1,4 +1,5 @@
 const pool = require('../config/db');
+const { buildUpdate } = require('../utils/updateQuery');
 
 async function findAllUserPlants() {
   const query = `
@@ -33,6 +34,7 @@ async function findUserPlantById(id) {
       v.species_name,
       v.watering_interval_days,
       v.habitat,
+      up.location_id,
       v.location_name,
       v.location_type,
       v.city,
@@ -42,6 +44,7 @@ async function findUserPlantById(id) {
       v.is_active,
       fn_next_watering_date(v.user_plant_id) AS next_watering_date
     FROM v_user_plants_detail v
+    JOIN user_plants up ON up.id = v.user_plant_id
     WHERE v.user_plant_id = $1
   `;
   const { rows } = await pool.query(query, [id]);
@@ -122,17 +125,31 @@ async function findLocationOwnerId(locationId) {
   return rows[0] ? Number(rows[0].user_id) : null;
 }
 
-// NULL verilirse bitki, türün varsayılan sulama aralığını kullanır.
-async function updateWateringInterval(id, days) {
-  const { rowCount } = await pool.query(
-    'UPDATE user_plants SET watering_interval_days = $1 WHERE id = $2',
-    [days, id]
-  );
+// Yalnızca gönderilen alanları tek UPDATE ile yazar (hepsi ya da hiçbiri).
+// watering_interval_days NULL verilirse bitki, türün varsayılan sulama aralığını kullanır.
+async function updateUserPlant(id, fields) {
+  const query = buildUpdate('user_plants', ['nickname', 'location_id', 'watering_interval_days'], fields, id);
+  if (!query) return false;
+  const { rowCount } = await pool.query(query.text, query.values);
   return rowCount > 0;
 }
 
+// Sulama, teşhis, uyarı ve hatırlatma kayıtları ON DELETE CASCADE ile birlikte silinir.
+async function deleteUserPlant(id) {
+  const { rows } = await pool.query('DELETE FROM user_plants WHERE id = $1 RETURNING id, nickname', [id]);
+  return rows[0] || null;
+}
+
+// Taşıma kontrolü için: hedef konumun sahibi ve tipi
+async function findLocationForMove(locationId) {
+  const { rows } = await pool.query('SELECT user_id, location_type FROM locations WHERE id = $1', [locationId]);
+  return rows[0] || null;
+}
+
 module.exports = {
-  updateWateringInterval,
+  updateUserPlant,
+  deleteUserPlant,
+  findLocationForMove,
   findAllUserPlants,
   findUserPlantById,
   createUserPlant,

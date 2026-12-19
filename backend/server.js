@@ -13,6 +13,7 @@ const weatherSnapshotRoutes = require('./routes/weatherSnapshotRoutes');
 const diagnosisRoutes = require('./routes/diagnosisRoutes');
 const plantIdentificationRoutes = require('./routes/plantIdentificationRoutes');
 const speciesDiseaseRoutes = require('./routes/speciesDiseaseRoutes');
+const diseaseSymptomRoutes = require('./routes/diseaseSymptomRoutes');
 const userRoutes = require('./routes/userRoutes');
 const weatherForecastRoutes = require('./routes/weatherForecastRoutes');
 const symptomDiagnosisRoutes = require('./routes/symptomDiagnosisRoutes');
@@ -54,6 +55,7 @@ app.use('/api/weather', weatherSnapshotRoutes);
 app.use('/api/diagnoses', diagnosisRoutes);
 app.use('/api/identifications', plantIdentificationRoutes);
 app.use('/api/species-diseases', speciesDiseaseRoutes);
+app.use('/api/disease-symptoms', diseaseSymptomRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/symptom-diagnosis', symptomDiagnosisRoutes); // Teşhis Servisi (SOAP)
 app.use('/api/risk', riskCheckRoutes); // Risk Servisi (gRPC)

@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { plantsApi, locationsApi, hazirDegil } from '@/api/client'
+import { plantsApi, locationsApi } from '@/api/client'
 
 const route = useRoute()
 const router = useRouter()
@@ -27,7 +27,7 @@ onMounted(async () => {
     plant.value = p
     locations.value = loc.filter((l) => l.user_id === auth.user.id)
     nickname.value = p.nickname
-    const mevcut = locations.value.find((l) => l.name === p.location_name && l.city === p.city)
+    const mevcut = locations.value.find((l) => l.id === p.location_id)
     locationId.value = mevcut ? mevcut.id : locations.value[0]?.id ?? 'yeni'
   } catch (e) {
     error.value = e.userMessage || 'Bitki yüklenemedi.'
@@ -53,9 +53,7 @@ async function kaydet() {
     await plantsApi.update(id.value, { nickname: nickname.value.trim(), location_id: locationId.value })
     router.push({ name: 'bitki-detay', params: { id: id.value } })
   } catch (e) {
-    // Backend PATCH ucu şu an yalnızca watering_interval_days kabul ediyor
-    const desteklenmiyor = e.response?.status === 400 && String(e.response?.data?.message || '').includes('watering_interval_days')
-    hata.value = desteklenmiyor || hazirDegil(e) ? 'Bitki adı ve konum güncelleme için backend desteği henüz hazır değil.' : e.userMessage
+    hata.value = e.userMessage
   } finally {
     saving.value = false
   }

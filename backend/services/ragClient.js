@@ -1,4 +1,5 @@
-const DEFAULT_TIMEOUT_MS = Number(process.env.RAG_TIMEOUT_MS || 10000);
+// Tanıma Servisi'nin Plant.id beklemesinden (20 sn) uzun olmalı; yoksa Plant.id cevap verse bile Gateway önce vazgeçer.
+const DEFAULT_TIMEOUT_MS = Number(process.env.RAG_TIMEOUT_MS || 25000);
 
 function getRagBaseUrl() {
   const baseUrl = process.env.RAG_SERVICE_URL;

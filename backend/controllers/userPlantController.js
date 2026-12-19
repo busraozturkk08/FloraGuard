@@ -38,7 +38,16 @@ async function listPlantsNeedingWater(req, res, next) {
 
 async function updatePlant(req, res, next) {
   try {
-    const data = await userPlantService.updateWateringInterval(req.params.id, req.body, req.user);
+    const data = await userPlantService.updateUserPlant(req.params.id, req.body, req.user);
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function deletePlant(req, res, next) {
+  try {
+    const data = await userPlantService.removeUserPlant(req.params.id, req.user);
     res.json({ success: true, data });
   } catch (err) {
     next(err);
@@ -47,6 +56,7 @@ async function updatePlant(req, res, next) {
 
 module.exports = {
   updatePlant,
+  deletePlant,
   listPlants,
   getPlant,
   createPlant,

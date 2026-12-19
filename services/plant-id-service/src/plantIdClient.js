@@ -1,6 +1,6 @@
 // Plant.id v3 (hazır dış API) istemcisi.
 //   Tanıma : POST {PLANT_ID_BASE_URL}/identification?details=common_names,taxonomy,synonyms
-//   Sağlık : POST {PLANT_ID_BASE_URL}/health_assessment
+//   Sağlık : POST {PLANT_ID_BASE_URL}/health_assessment?details=common_names,classification,cause
 //   Kimlik : "Api-Key" başlığı; görseller base64 metin olarak "images" dizisinde gönderilir.
 //
 // PLANT_ID_API_KEY tanımlı değilse SAHTE MOD çalışır: Plant.id'ye gidilmez, sabit örnek cevap döner.
@@ -38,8 +38,8 @@ const MOCK_HEALTH = {
     is_healthy: { binary: false, probability: 0.12 },
     disease: {
       suggestions: [
-        { name: 'Powdery mildew', probability: 0.71 },
-        { name: 'Leaf spot', probability: 0.14 },
+        { name: 'Erysiphaceae', probability: 0.71 },
+        { name: 'Cercospora', probability: 0.14 },
       ],
     },
   },
@@ -81,7 +81,7 @@ async function identify(imageBase64) {
 
 async function assessHealth(imageBase64) {
   if (isMockMode()) return MOCK_HEALTH;
-  return postJson('/health_assessment', { images: [imageBase64] });
+  return postJson('/health_assessment?details=common_names,classification,cause', { images: [imageBase64] });
 }
 
 module.exports = { identify, assessHealth, isMockMode, ExternalApiError };

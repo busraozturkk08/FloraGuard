@@ -108,8 +108,7 @@ async function sil() {
     await plantsApi.remove(id.value)
     router.push({ name: 'bitkilerim' })
   } catch (e) {
-    const hazirDegil = [404, 405].includes(e.response?.status) && !e.response?.data?.message
-    actionError.value = hazirDegil ? 'Silme özelliği için backend ucu henüz hazır değil.' : e.userMessage
+    actionError.value = e.userMessage
     silOnay.value = false
   } finally {
     busy.value = false

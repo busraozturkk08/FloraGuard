@@ -11,5 +11,6 @@ router.get('/needing-water/:userId', userPlantController.listPlantsNeedingWater)
 router.get('/:id', userPlantController.getPlant);
 router.post('/', userPlantController.createPlant);
 router.patch('/:id', userPlantController.updatePlant);
+router.delete('/:id', userPlantController.deletePlant);
 
 module.exports = router;

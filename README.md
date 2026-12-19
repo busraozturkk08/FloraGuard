@@ -143,7 +143,7 @@ Hazır API'ler: **Open-Meteo** (anahtar gerekmez; tahminler 30 dakika önbellekt
   - tanıma: `status` (`identified` / `not_recognized`), `confidence` (0–1), `species_id`, `species_name`, `low_confidence`, `message`, `candidates`
   - teşhis: `status` (`diagnosed` / `healthy` / `not_recognized`), `confidence`, `disease_id`, `disease_name`, `low_confidence`, `message`, `candidates`
   - `source`: `plant.id` ya da `mock`
-- Tür eşleştirme sadece veritabanındaki 50 türle yapılır (tam ad, eski ad, cins ya da familya); listede yoksa `not_recognized` (yeni tür eklenmez). Hastalıklar `diseases.external_api_name` ile eşleştirilir.
+- Tür eşleştirme sadece veritabanındaki 50 türle yapılır (tam ad, eski ad, cins ya da familya); listede yoksa `not_recognized` (yeni tür eklenmez). Hastalıklar `diseases.external_api_name` ile eşleştirilir; Plant.id bilimsel ad döndürdüğünde (ör. `Erysiphaceae` = külleme) karşılığı `services/plant-id-service/src/diseaseTaxa.js` dosyasından bulunur.
 - `backend/.env` içinde `PLANT_ID_API_KEY` boşsa servis **sahte modda** çalışır (Plant.id'ye gitmez, örnek cevap döner).
 - Servis veritabanına yazmaz; kaydı Gateway yapar. Gateway, fotoğrafı `image_base64` olarak bu servise iletmeli.
 
@@ -191,6 +191,9 @@ Tümü `Authorization: Bearer <token>` ister.
 |---|---|---|
 | GET | `/api/weather/forecast?city=İzmir` | Anlık + 3 günlük tahmin ve uyarılar (yağmur, don, sıcak) |
 | POST | `/api/weather/refresh` | (admin) Gövde `{ "city": "İzmir" }` ya da boş (tüm şehirler). Anlık değeri kaydeder; trigger risk uyarılarını ve hatırlatmaları üretir |
+| PATCH | `/api/plants/:id` | Gövde `{ "nickname", "location_id", "watering_interval_days" }`; yalnızca gönderilen alanlar değişir |
+| DELETE | `/api/plants/:id` | Bitkiyi ve bağlı kayıtlarını siler (`CASCADE`) |
+| GET / POST / DELETE | `/api/disease-symptoms` | (admin) Hastalık-belirti eşleşmeleri. Gövde `{ "disease_id": 1, "symptom_id": 3 }` |
 | GET | `/api/symptom-diagnosis/symptoms` | Belirti listesi |
 | POST | `/api/symptom-diagnosis/diagnose` | Gövde `{ "symptom_ids": [1, 3], "user_plant_id": 3 }` → en olası 3 hastalık |
 | GET | `/api/symptom-diagnosis/diseases/:id/solution` | Adım adım çözüm |

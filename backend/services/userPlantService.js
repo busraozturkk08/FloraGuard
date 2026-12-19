@@ -1,5 +1,5 @@
 const userPlantRepository = require('../repositories/userPlantRepository');
-const { getOwnedPlant } = require('./plantAccess');
+const { httpError, parsePositiveId, getOwnedPlant } = require('./plantAccess');
 
 function extractUserId(user) {
   const id = Number(user?.id ?? user?.userId ?? user?.sub);
@@ -135,33 +135,76 @@ async function getPlantsNeedingWater(userId, currentUser = null) {
   return userPlantRepository.findPlantsNeedingWater(numericUserId);
 }
 
-async function updateWateringInterval(id, payload, currentUser) {
-  const numericId = Number(id);
-  if (!Number.isInteger(numericId) || numericId <= 0) {
-    const err = new Error('Geçersiz bitki ID değeri.');
-    err.statusCode = 400;
-    throw err;
-  }
-  if (!payload || !Object.prototype.hasOwnProperty.call(payload, 'watering_interval_days')) {
-    const err = new Error('Güncellenecek alan (watering_interval_days) gönderilmedi.');
-    err.statusCode = 400;
-    throw err;
-  }
-  const raw = payload.watering_interval_days;
-  const days = raw === null || raw === '' ? null : Number(raw);
-  if (days !== null && (!Number.isInteger(days) || days <= 0)) {
-    const err = new Error("Sulama aralığı 0'dan büyük bir tam sayı olmalıdır (türün varsayılanına dönmek için null).");
-    err.statusCode = 400;
-    throw err;
+// Kısmi güncelleme: gövdede hangi alan varsa yalnızca o değişir.
+async function updateUserPlant(id, payload, currentUser) {
+  const numericId = parsePositiveId(id, 'bitki ID');
+  const has = (key) => Object.prototype.hasOwnProperty.call(payload || {}, key);
+  const fields = {};
+
+  if (has('nickname')) {
+    const nickname = typeof payload.nickname === 'string' ? payload.nickname.trim() : '';
+    if (!nickname) throw httpError('Takma ad (nickname) boş bırakılamaz.', 400);
+    if (nickname.length > 100) throw httpError('Takma ad en fazla 100 karakter olabilir.', 400);
+    fields.nickname = nickname;
   }
 
-  await getOwnedPlant(numericId, currentUser); // yoksa 404, başkasınınsa 403
-  await userPlantRepository.updateWateringInterval(numericId, days);
+  if (has('watering_interval_days')) {
+    const raw = payload.watering_interval_days;
+    const days = raw === null || raw === '' ? null : Number(raw);
+    if (days !== null && (!Number.isInteger(days) || days <= 0)) {
+      throw httpError(
+        "Sulama aralığı 0'dan büyük bir tam sayı olmalıdır (türün varsayılanına dönmek için null).",
+        400
+      );
+    }
+    fields.watering_interval_days = days;
+  }
+
+  if (has('location_id')) {
+    fields.location_id = parsePositiveId(payload.location_id, 'location_id');
+  }
+
+  if (Object.keys(fields).length === 0) {
+    throw httpError('Güncellenecek alan gönderilmedi (nickname, location_id, watering_interval_days).', 400);
+  }
+
+  const owned = await getOwnedPlant(numericId, currentUser); // yoksa 404, başkasınınsa 403
+  if (fields.location_id) {
+    await assertCanMove(numericId, owned.user_id, fields.location_id);
+  }
+
+  await userPlantRepository.updateUserPlant(numericId, fields);
   return userPlantRepository.findUserPlantById(numericId);
 }
 
+// Taşıma kuralları: konum bitkinin sahibine ait olmalı ve türün ortamına uymalı.
+// Ortam kuralı eklemede sp_add_user_plant içinde; UPDATE prosedürden geçmediği için burada da kontrol edilir.
+async function assertCanMove(plantId, ownerId, locationId) {
+  const location = await userPlantRepository.findLocationForMove(locationId);
+  if (!location) throw httpError('Belirtilen konum kaydı bulunamadı.', 404);
+  if (Number(location.user_id) !== Number(ownerId)) {
+    throw httpError('Bitki, başka bir kullanıcıya ait konuma taşınamaz.', 403);
+  }
+  const { habitat } = await userPlantRepository.findUserPlantById(plantId);
+  if (habitat === 'indoor' && location.location_type === 'outdoor') {
+    throw httpError('Bu tür sadece iç mekânda yetişir, dış mekân alanına taşınamaz.', 400);
+  }
+  if (habitat === 'outdoor' && location.location_type === 'indoor') {
+    throw httpError('Bu tür sadece dış mekânda yetişir, iç mekân alanına taşınamaz.', 400);
+  }
+}
+
+async function removeUserPlant(id, currentUser) {
+  const numericId = parsePositiveId(id, 'bitki ID');
+  await getOwnedPlant(numericId, currentUser);
+  const deleted = await userPlantRepository.deleteUserPlant(numericId);
+  if (!deleted) throw httpError('Kullanıcı bitkisi bulunamadı.', 404);
+  return deleted;
+}
+
 module.exports = {
-  updateWateringInterval,
+  updateUserPlant,
+  removeUserPlant,
   getAllUserPlants,
   getUserPlantById,
   addUserPlant,

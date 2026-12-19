@@ -83,7 +83,7 @@ test('tür tanıma: Plant.id\'ye anahtar ve base64 görsel gider, tür ID döner
 
 test('fotoğrafla teşhis: hastalık ID döner (D-03, D-04)', async () => {
   const { body } = await post('/diagnose', { image_base64: IMAGE });
-  assert.strictEqual(lastRequest.url, '/health_assessment');
+  assert.strictEqual(lastRequest.url, '/health_assessment?details=common_names,classification,cause');
   assert.strictEqual(body.data.status, 'diagnosed');
   assert.strictEqual(body.data.disease_id, 8);
 });

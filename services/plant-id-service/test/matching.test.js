@@ -6,6 +6,7 @@ const assert = require('node:assert');
 const {
   normalizeName,
   matchSpecies,
+  matchDisease,
   buildIdentificationResult,
   buildDiagnosisResult,
 } = require('../src/matching');
@@ -104,4 +105,44 @@ test('eşleşmeyen hastalıkta belirtiyle teşhis önerilir (D-07)', () => {
   const r = buildDiagnosisResult({ result: { is_healthy: { binary: false }, disease: { suggestions: [sug('Nutrient deficiency', 0.6)] } } }, diseases);
   assert.strictEqual(r.status, 'not_recognized');
   assert.match(r.message, /Belirtiyle teşhisi/);
+});
+
+// --- Bilimsel adla gelen hastalıklar (19 Aralık gerçek Plant.id denemesi) ---
+const allDiseases = [
+  'Powdery mildew', 'Downy mildew', 'Gray mold', 'Root rot', 'Leaf spot', 'Rust', 'Leaf blight', 'Spider mites',
+  'Aphids', 'Mealybugs', 'Whitefly', 'Fusarium wilt', 'Scale insects', 'Olive peacock spot',
+].map((n, i) => ({ id: i + 1, name: n, external_api_name: n }));
+const diseaseOf = (name, details) => matchDisease([{ name, probability: 0.7, details }], allDiseases)?.row.name ?? null;
+
+test('Plant.id bilimsel ad döndürünce hastalık bulunur (Erysiphaceae = külleme)', () => {
+  const r = buildDiagnosisResult(
+    { result: { is_healthy: { binary: false, probability: 0.02 }, disease: { suggestions: [sug('Erysiphaceae', 0.71)] } } },
+    diseases
+  );
+  assert.strictEqual(r.status, 'diagnosed');
+  assert.strictEqual(r.disease_name, 'Külleme');
+  assert.strictEqual(r.candidates[0].name, 'Külleme (Erysiphaceae)');
+});
+
+test('diseaseTaxa anahtarları ile external_api_name birebir aynı küme', () => {
+  assert.deepStrictEqual(Object.keys(require('../src/diseaseTaxa')).sort(), allDiseases.map((d) => d.name).sort());
+});
+
+test('cins, tür ve familya adları doğru hastalığa gider', () => {
+  assert.strictEqual(diseaseOf('Podosphaera xanthii'), 'Powdery mildew');
+  assert.strictEqual(diseaseOf('Plasmopara viticola'), 'Downy mildew');
+  assert.strictEqual(diseaseOf('Tetranychidae'), 'Spider mites');
+  assert.strictEqual(diseaseOf('Phytophthora infestans'), 'Leaf blight');
+  assert.strictEqual(diseaseOf('Phytophthora cinnamomi'), 'Root rot');
+});
+
+test('sınıflandırmada özel ad genel addan önce gelir', () => {
+  assert.strictEqual(diseaseOf('bilinmeyen', { classification: ['Oomycota', 'Peronosporaceae', 'Phytophthora'] }), 'Root rot');
+  assert.strictEqual(diseaseOf('bilinmeyen', { classification: ['Insecta', 'Coccoidea', 'Pseudococcidae'] }), 'Mealybugs');
+});
+
+test('yaygın adla (common_names) eşleşir; genel ve ilgisiz adlar eşleşmez', () => {
+  assert.strictEqual(diseaseOf('X', { common_names: ['Gray mold'] }), 'Gray mold');
+  for (const n of ['Fungi', 'Insecta', 'Agromyzidae', 'water deficiency', 'sunburn']) assert.strictEqual(diseaseOf(n), null);
+  assert.strictEqual(diseaseOf('Fungi', { common_names: null, classification: null, cause: null }), null);
 });

@@ -8,9 +8,12 @@
 //     3) Familya adı       : "Cactaceae"            -> Plant.id'nin familyası (family) eşleşmeli
 //   Öncelik: tam ad (veya Plant.id'nin verdiği eski adlar/synonyms) > cins > familya. Plant.id önerileri olasılık sırasıyla denenir; ilk eşleşen kazanır.
 //
-// Hastalık eşleştirme (D-03, D-04): Plant.id'nin İngilizce hastalık adı -> diseases.external_api_name
+// Hastalık eşleştirme (D-03, D-04): Plant.id'nin yaygın ya da bilimsel hastalık adı -> diseases.external_api_name
+//   Bilimsel adların karşılıkları diseaseTaxa.js dosyasındadır.
 //
 // Düşük olasılık (D-05, N-04): eşleşen önerinin olasılığı 0.30'un altındaysa "emin değilim" denir.
+
+const DISEASE_TAXA = require('./diseaseTaxa');
 
 const LOW_CONFIDENCE_THRESHOLD = 0.3;
 const HEALTHY_THRESHOLD = 0.5;
@@ -24,6 +27,10 @@ function normalizeName(name) {
     .replace(/\s+/g, ' ')
     .trim();
 }
+
+const TAXA_BY_NAME = new Map(
+  Object.entries(DISEASE_TAXA).map(([name, taxa]) => [normalizeName(name), taxa.map(normalizeName)])
+);
 
 function genusOf(suggestion) {
   const fromTaxonomy = suggestion?.details?.taxonomy?.genus;
@@ -85,18 +92,54 @@ function matchSpecies(suggestions, speciesRows) {
 }
 
 // diseaseRows: [{ id, name, external_api_name }]
-function matchDisease(suggestions, diseaseRows) {
-  const byExternalName = new Map();
+function buildDiseaseIndex(diseaseRows) {
+  const byName = new Map();
+  const byTaxon = new Map();
   for (const row of diseaseRows) {
-    if (row.external_api_name) byExternalName.set(normalizeName(row.external_api_name), row);
+    if (!row.external_api_name) continue;
+    byName.set(normalizeName(row.external_api_name), row);
+    for (const taxon of TAXA_BY_NAME.get(normalizeName(row.external_api_name)) || []) byTaxon.set(taxon, row);
   }
+  return { byName, byTaxon };
+}
+
+// Tek bir Plant.id önerisini hastalığımızla eşleştirir. Sıra: yaygın ad > bilimsel ad.
+// Bilimsel adda özelden genele gidilir; ör. Phytophthora da Peronosporaceae familyasındandır
+// ama mildiyö değil kök çürümesi etkenidir, bu yüzden cins familyadan önce denenir.
+function findDiseaseRow(suggestion, index) {
+  const asList = (v) => (Array.isArray(v) ? v : v ? [v] : []).filter((x) => typeof x === 'string').map(normalizeName);
+  const details = suggestion?.details || {};
+  const name = normalizeName(suggestion?.name);
+
+  for (const common of [name, ...asList(details.common_names)]) {
+    if (index.byName.has(common)) return index.byName.get(common);
+  }
+  // classification genelden özele sıralı gelir, ters çevrilir
+  for (const term of [name, ...asList(details.cause), ...asList(details.classification).reverse()]) {
+    const row = index.byTaxon.get(term) || index.byTaxon.get(term.split(' ')[0]);
+    if (row) return row;
+  }
+  return null;
+}
+
+function matchDisease(suggestions, diseaseRows) {
+  const index = buildDiseaseIndex(diseaseRows);
   for (const suggestion of suggestions || []) {
-    const row = byExternalName.get(normalizeName(suggestion.name));
+    const row = findDiseaseRow(suggestion, index);
     if (row) {
       return { row, suggestion, probability: toProbability(suggestion.probability) };
     }
   }
   return null;
+}
+
+// Kullanıcıya gösterilen aday adı: bildiğimiz hastalıksa "Külleme (Erysiphaceae)"
+function diseaseCandidates(suggestions, diseaseRows) {
+  const index = buildDiseaseIndex(diseaseRows);
+  return topCandidates(suggestions).map((candidate, i) => {
+    const row = findDiseaseRow(suggestions[i], index);
+    return row ? { ...candidate, name: `${row.name} (${candidate.name})` } : candidate;
+  });
 }
 
 function topCandidates(suggestions, limit = 3) {
@@ -159,7 +202,7 @@ function buildDiagnosisResult(plantIdResult, diseaseRows) {
   const suggestions = result.disease?.suggestions || [];
   const isHealthy = result.is_healthy || {};
   const healthyProbability = toProbability(isHealthy.probability);
-  const candidates = topCandidates(suggestions);
+  const candidates = diseaseCandidates(suggestions, diseaseRows);
 
   const healthy =
     isHealthy.binary === true ||

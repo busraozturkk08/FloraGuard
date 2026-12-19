@@ -1,11 +1,18 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { speciesApi, adminApi, hataMesaji } from '@/api/client'
+import { speciesApi, adminApi, symptomApi, hataMesaji } from '@/api/client'
 
 const turler = ref([])
 const hastaliklar = ref([])
 const eslesmeler = ref([]) // { species_id, disease_id }
 const turId = ref('')
+const belirtiler = ref([])
+const belirtiEslesmeleri = ref([]) // { disease_id, symptom_id }
+const hastalikId = ref('')
+const belirtiYuklemeHatasi = ref('')
+const belirtiBusyId = ref(null)
+const belirtiHata = ref('')
+const belirtiMesaj = ref('')
 const loading = ref(true)
 const error = ref('')
 const busyId = ref(null)
@@ -21,12 +28,44 @@ async function yukle() {
     hastaliklar.value = h
     eslesmeler.value = e
     if (!turId.value && t.length) turId.value = t[0].id
+    if (!hastalikId.value && h.length) hastalikId.value = h[0].id
   } catch (e) {
     error.value = e.userMessage
   } finally {
     loading.value = false
   }
 }
+
+// Ayrı yüklenir: belirti listesi SOAP servisinden gelir, servis kapalıyken soldaki kart çalışmaya devam eder
+async function belirtileriYukle() {
+  belirtiYuklemeHatasi.value = ''
+  try {
+    const [b, e] = await Promise.all([symptomApi.list(), adminApi.diseaseSymptoms()])
+    belirtiler.value = b
+    belirtiEslesmeleri.value = e
+  } catch (e) {
+    belirtiYuklemeHatasi.value = e.userMessage
+  }
+}
+const bagliBelirtiler = computed(
+  () => new Set(belirtiEslesmeleri.value.filter((x) => x.disease_id === hastalikId.value).map((x) => x.symptom_id)),
+)
+
+async function belirtiDegistir(b) {
+  belirtiHata.value = belirtiMesaj.value = ''
+  belirtiBusyId.value = b.id
+  try {
+    if (bagliBelirtiler.value.has(b.id)) await adminApi.unlinkDiseaseSymptom(hastalikId.value, b.id)
+    else await adminApi.linkDiseaseSymptom(hastalikId.value, b.id)
+    belirtiMesaj.value = 'Eşleşme güncellendi.'
+    belirtiEslesmeleri.value = await adminApi.diseaseSymptoms()
+  } catch (e) {
+    belirtiHata.value = hataMesaji(e, 'Eşleşme güncelleme')
+  } finally {
+    belirtiBusyId.value = null
+  }
+}
+
 const bagli = computed(() => new Set(eslesmeler.value.filter((x) => Number(x.species_id) === Number(turId.value)).map((x) => Number(x.disease_id))))
 
 async function degistir(h) {
@@ -43,7 +82,10 @@ async function degistir(h) {
     busyId.value = null
   }
 }
-onMounted(yukle)
+onMounted(() => {
+  yukle()
+  belirtileriYukle()
+})
 </script>
 
 <template>
@@ -63,9 +105,20 @@ onMounted(yukle)
       <div v-if="mesaj" class="info" role="status">{{ mesaj }}</div>
       <div class="note">Bir kutuya tıklayınca eşleşme hemen kaydedilir.</div>
     </div>
-    <div class="card">
-      <h2>Hastalık – Belirti</h2>
-      <div class="info">Bu eşleşmeyi okuyup düzenleyecek backend ucu henüz hazır değil. Uç hazır olunca bu kart açılacak.</div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <h2 style="margin:0">Hastalık – Belirti</h2>
+      <div v-if="belirtiYuklemeHatasi" class="err" role="alert">{{ belirtiYuklemeHatasi }} <button class="btn2" style="margin-left:8px;min-height:36px" @click="belirtileriYukle">Tekrar dene</button></div>
+      <template v-else>
+        <div class="field"><label for="hastalik">Hastalık</label>
+          <select id="hastalik" v-model="hastalikId" class="inp"><option v-for="h in hastaliklar" :key="h.id" :value="h.id">{{ h.name }}</option></select></div>
+        <label v-for="b in belirtiler" :key="b.id" style="display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px">
+          <input type="checkbox" :checked="bagliBelirtiler.has(b.id)" :disabled="belirtiBusyId === b.id" style="width:20px;height:20px;accent-color:#2E7D32" @change="belirtiDegistir(b)" />
+          {{ b.name }}
+        </label>
+        <div v-if="belirtiHata" class="err" role="alert">{{ belirtiHata }}</div>
+        <div v-if="belirtiMesaj" class="info" role="status">{{ belirtiMesaj }}</div>
+        <div class="note">Belirtiyle teşhis bu eşleşmeleri kullanır. Hiçbir hastalığa bağlı olmayan belirti sonucu etkilemez.</div>
+      </template>
     </div>
   </div>
 </template>

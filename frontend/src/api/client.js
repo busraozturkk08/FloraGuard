@@ -48,10 +48,9 @@ export const authApi = {
 
 export const plantsApi = {
   get: (id) => http.get(`/plants/${id}`).then(unwrap),
-  // Backend şu an PATCH'te yalnızca watering_interval_days kabul ediyor; ad ve konum için uç bekleniyor
+  // PATCH /plants/:id  { nickname?, location_id?, watering_interval_days? }
   update: (id, body) => http.patch(`/plants/${id}`, body).then(unwrap),
   remove: (id) => http.delete(`/plants/${id}`).then(unwrap),
-  // Backend ucu henüz yok; sözleşme: PATCH /plants/:id  { watering_interval_days }
   updateInterval: (id, days) => http.patch(`/plants/${id}`, { watering_interval_days: days }).then(unwrap),
   list: () => http.get('/plants').then(unwrap),
   create: (payload) => http.post('/plants', payload).then(unwrap),
@@ -113,13 +112,17 @@ export const hazirDegil = (e) => [404, 405].includes(e.response?.status) && !e.r
 export const hataMesaji = (e, ozellik) =>
   hazirDegil(e) ? `${ozellik} için backend ucu henüz hazır değil.` : e.userMessage
 
-// Yönetici ekranları. Okuma uçları var; yazma uçları henüz yok (sözleşme yorumlarda)
+// Yönetici ekranları
 export const adminApi = {
   diseases: () => http.get('/diseases').then(unwrap),
   speciesDiseases: () => http.get('/species-diseases').then(unwrap),
   linkSpeciesDisease: (species_id, disease_id) => http.post('/species-diseases', { species_id, disease_id }).then(unwrap),
   unlinkSpeciesDisease: (species_id, disease_id) =>
     http.delete('/species-diseases', { data: { species_id, disease_id } }).then(unwrap),
+  diseaseSymptoms: () => http.get('/disease-symptoms').then(unwrap),
+  linkDiseaseSymptom: (disease_id, symptom_id) => http.post('/disease-symptoms', { disease_id, symptom_id }).then(unwrap),
+  unlinkDiseaseSymptom: (disease_id, symptom_id) =>
+    http.delete('/disease-symptoms', { data: { disease_id, symptom_id } }).then(unwrap),
   users: () => http.get('/users').then(unwrap),
   diagnoses: () => http.get('/diagnoses').then(unwrap),
   // POST /species  veya  PUT /species/:id
