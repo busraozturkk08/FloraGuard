@@ -34,7 +34,7 @@ Boş bir `floraguard` veritabanında, pgAdmin Query Tool ile sırayla çalışt�
 | 3 | `views.sql` | 5 view (maskeli kullanıcı görünümü dahil) |
 | 4 | `functions.sql` | 4 kullanıcı tanımlı fonksiyon |
 | 5 | `procedures.sql` | 3 stored procedure |
-| 6 | `triggers.sql` | 2 trigger |
+| 6 | `triggers.sql` | 3 trigger |
 | 7 | `indexes.sql` | Performans index'leri |
 | 8 | `roles.sql` | Roller ve yetkiler (yetkilendirme + maskeleme) |
 | 9 | `seed_ek.sql` | Teşhis, bitki tanıma ve risk uyarısı örnek verisi |
@@ -65,7 +65,7 @@ Boş bir `floraguard` veritabanında, pgAdmin Query Tool ile sırayla çalışt�
 - **View'lar:** `v_users_masked`, `v_user_plants_detail`, `v_watering_summary`, `v_latest_weather`, `v_species_diseases`
 - **Fonksiyonlar:** `fn_next_watering_date`, `fn_disease_risk`, `fn_plants_needing_water`, `fn_validate_api_key`
 - **Prosedürler:** `sp_add_user_plant`, `sp_log_watering`, `sp_generate_risk_alerts`
-- **Trigger'lar:** `trg_watering_logs_after_insert` (sulama kaydı bitkinin son sulama zamanını günceller), `trg_weather_snapshots_after_insert` (yeni hava kaydı risk uyarısı ve hava durumuna göre sulama hatırlatması üretir)
+- **Trigger'lar:** `trg_watering_logs_after_insert` (sulama kaydı bitkinin son sulama zamanını günceller), `trg_weather_snapshots_after_insert` (yeni hava kaydı risk uyarısı ve hava durumuna göre sulama hatırlatması üretir), `trg_user_plants_refresh_reminder` (bitki eklenince, sulanınca ya da aralığı değişince sıradaki sulama hatırlatmasını yazar)
 
 ```sql
 -- Bitki ekle (yanlış ortam kombinasyonu hata verir)
@@ -117,12 +117,14 @@ Test API anahtarları: `fg_test_ayse_key`, `fg_test_mehmet_key`.
 ## Servisler (SOA)
 
 ### 6 katmanlı mimari
+![Mimari diyagramı](docs/mimari_diyagrami.png)
+
 | Katman | Projedeki karşılığı |
 |---|---|
 | 1. Sunum | Vue.js arayüzü |
 | 2. Gateway | `backend/` → `routes/`, `controllers/`, `middleware/` (JWT, yetki). Arayüz servislere yalnızca buradan ulaşır |
 | 3. İş süreçleri (orkestrasyon) | `backend/services/` → ör. `riskCheckService.js` (Hava + Risk servislerini birleştirir), `dailyPlanService.js` |
-| 4. Servis | `services/weather-service` (REST), `services/diagnosis-soap` (SOAP), `services/risk-grpc` (gRPC) |
+| 4. Servis | `services/weather-service` (REST), `services/diagnosis-soap` (SOAP), `services/risk-grpc` (gRPC), `services/species-info-grpc` (gRPC), `services/plant-id-service` (REST) |
 | 5. Veri erişim | `backend/repositories/`, `services/*/src/dataAccess/` |
 | 6. Veritabanı | PostgreSQL (`database/`) |
 
@@ -132,10 +134,14 @@ Test API anahtarları: `fg_test_ayse_key`, `fg_test_mehmet_key`.
 | Hava Servisi | REST (Open-Meteo sarmalayıcı) | `http://localhost:4001` | `services/weather-service` | H-01, H-02, H-03, H-04, H-05 |
 | Teşhis Servisi | SOAP 1.1 | `http://localhost:4002/soap/diagnosis?wsdl` | `services/diagnosis-soap` | D-01, D-02, D-05, D-06, D-07, D-08 |
 | Risk Servisi | gRPC | `localhost:50051` | `services/risk-grpc` | R-01, R-02, R-03, R-04 |
+| Bilgi Servisi | gRPC (Perenual sarmalayıcı) | `localhost:50052` | `services/species-info-grpc` | T-03 |
 | Tanıma Servisi | REST (Plant.id sarmalayıcı) | `http://localhost:4000` | `services/plant-id-service` | N-01, N-02, N-04, D-03, D-04, D-05, D-07 |
 
-Servis sözleşmeleri (A-03): `contracts/diagnosis.wsdl` ve `contracts/risk.proto`.
-Hazır API'ler: **Open-Meteo** (anahtar gerekmez; tahminler 30 dakika önbellekte tutulur) ve **Plant.id** (fotoğraftan tür ve hastalık).
+Servis sözleşmeleri (A-03): `contracts/diagnosis.wsdl`, `contracts/risk.proto` ve `contracts/species_info.proto`.
+Hazır API'ler: **Open-Meteo** (anahtar gerekmez; tahminler 30 dakika önbellekte tutulur) **Plant.id** (fotoğraftan tür ve hastalık) ve **Perenual** (listemizde olmayan türün bakım bilgisi).
+
+#### Listede olmayan tür (T-03)
+Bitki Ekle ekranında "Türüm listede yok" ile aranır: önce `species` tablosuna, sonuç yoksa Bilgi Servisi üzerinden Perenual'a bakılır. Kullanıcının seçtiği tür `species` tablosuna kaydedilir, sonraki aramalarda veritabanından gelir. `backend/.env` içinde `PERENUAL_API_KEY` boşsa servis 2 örnek türle **sahte modda** çalışır. Perenual'ın sulama ya da ışık bilgisini vermediği türler eklenmez.
 
 #### Tanıma Servisi (Plant.id) sözleşmesi
 - `POST /identify` ve `POST /diagnose` (eski adlarıyla `/api/rag/identify`, `/api/rag/diagnose` de çalışır). Gövde: `{ "image_base64": "<base64 ya da data:image/...;base64,...>" }`
@@ -154,11 +160,11 @@ Servisler veritabanı bilgilerini `backend/.env` dosyasından okur. PostgreSQL a
 
 ```bash
 npm install          # ilk seferde: concurrently paketini kurar
-npm run install:all  # ilk seferde: altı klasörün bağımlılıklarını kurar
-npm run dev          # 4 servis + Gateway + arayüz aynı terminalde başlar
+npm run install:all  # ilk seferde: yedi klasörün bağımlılıklarını kurar
+npm run dev          # 5 servis + Gateway + arayüz aynı terminalde başlar
 ```
 
-Her satırın başında hangi programdan geldiği yazar (`[hava]`, `[soap]`, `[grpc]`, `[tanima]`, `[backend]`, `[web]`). Ctrl+C hepsini kapatır. Bir servis çökerse diğerleri çalışmaya devam eder; böylece H-05 (Hava Servisi kapalıyken uygulamanın devam etmesi) canlı gösterilebilir. Tüm servis testleri: `npm test`.
+Her satırın başında hangi programdan geldiği yazar (`[hava]`, `[soap]`, `[grpc]`, `[bilgi]`, `[tanima]`, `[backend]`, `[web]`). Ctrl+C hepsini kapatır. Bir servis çökerse diğerleri çalışmaya devam eder; böylece H-05 (Hava Servisi kapalıyken uygulamanın devam etmesi) canlı gösterilebilir. Tüm servis testleri: `npm test`.
 
 **Ayrı ayrı:** her servis ayrı bir terminalde çalışır.
 
@@ -172,13 +178,16 @@ cd services/diagnosis-soap && npm install && npm start
 # 3) Risk Servisi (gRPC)
 cd services/risk-grpc && npm install && npm start
 
-# 4) Tanıma Servisi (Plant.id)
+# 4) Bilgi Servisi (gRPC, Perenual)
+cd services/species-info-grpc && npm install && npm start
+
+# 5) Tanıma Servisi (Plant.id)
 cd services/plant-id-service && npm install && npm start
 
-# 5) Gateway
+# 6) Gateway
 cd backend && npm install && npm run dev
 
-# 6) Arayüz
+# 7) Arayüz
 cd frontend && npm install && npm run dev
 ```
 
@@ -191,6 +200,11 @@ Tümü `Authorization: Bearer <token>` ister.
 |---|---|---|
 | GET | `/api/weather/forecast?city=İzmir` | Anlık + 3 günlük tahmin ve uyarılar (yağmur, don, sıcak) |
 | POST | `/api/weather/refresh` | (admin) Gövde `{ "city": "İzmir" }` ya da boş (tüm şehirler). Anlık değeri kaydeder; trigger risk uyarılarını ve hatırlatmaları üretir |
+| GET | `/api/species/search?q=Acer` | Tür ara: önce veritabanı, yoksa Perenual (`external=1` ise doğrudan Perenual) |
+| POST | `/api/species/import` | Gövde `{ "external_id": 12 }`; Perenual'daki türü kataloğa ekler |
+| GET | `/api/daily-plan` | Bugün sulanacaklar ve yağmur yüzünden ertelenenler |
+| PUT | `/api/users/me` | Gövde `{ "full_name", "email", "current_password" }` |
+| PUT | `/api/users/me/password` | Gövde `{ "current_password", "new_password" }` |
 | PATCH | `/api/plants/:id` | Gövde `{ "nickname", "location_id", "watering_interval_days" }`; yalnızca gönderilen alanlar değişir |
 | DELETE | `/api/plants/:id` | Bitkiyi ve bağlı kayıtlarını siler (`CASCADE`) |
 | GET / POST / DELETE | `/api/disease-symptoms` | (admin) Hastalık-belirti eşleşmeleri. Gövde `{ "disease_id": 1, "symptom_id": 3 }` |

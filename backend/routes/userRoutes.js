@@ -8,4 +8,8 @@ router.get('/', authenticateToken, authorizeRoles('admin'), userController.listU
 router.post('/', userController.register);
 router.post('/login', userController.login);
 
+// K-07: kullanıcının kendi hesabı
+router.put('/me', authenticateToken, userController.updateProfile);
+router.put('/me/password', authenticateToken, userController.changePassword);
+
 module.exports = router;

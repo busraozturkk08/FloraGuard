@@ -50,6 +50,16 @@ async function findSpeciesById(id) {
   return rows[0] || null;
 }
 
+async function findSpeciesByScientificName(scientificName) {
+  const { rows } = await pool.query('SELECT * FROM species WHERE LOWER(scientific_name) = LOWER($1)', [scientificName]);
+  return rows[0] || null;
+}
+
+async function findSpeciesByCommonName(commonName) {
+  const { rows } = await pool.query('SELECT * FROM species WHERE LOWER(common_name) = LOWER($1)', [commonName]);
+  return rows[0] || null;
+}
+
 async function createSpecies(fields) {
   const columns = SPECIES_COLUMNS.filter((c) => fields[c] !== undefined);
   const placeholders = columns.map((_, i) => `$${i + 1}`).join(', ');
@@ -72,6 +82,8 @@ async function updateSpecies(id, fields) {
 module.exports = {
   findAllSpecies,
   findSpeciesById,
+  findSpeciesByScientificName,
+  findSpeciesByCommonName,
   createSpecies,
   updateSpecies,
   SPECIES_COLUMNS,

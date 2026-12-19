@@ -33,8 +33,7 @@ onMounted(async () => {
   if (t.status === 'fulfilled') turler.value = t.value
   if (h.status === 'fulfilled') hastaliklar.value = h.value
   if (p?.status === 'fulfilled') {
-    // GEÇİCİ: backend herkesin bitkisini döndürüyor (B-08), ad ile süzülüyor
-    plants.value = p.value.filter((x) => x.owner_name === auth.user.full_name && x.is_active !== false)
+    plants.value = p.value.filter((x) => x.is_active !== false)
   }
   if (t.status === 'rejected' && h.status === 'rejected') error.value = t.reason?.userMessage || 'Arama verisi alınamadı.'
   loading.value = false

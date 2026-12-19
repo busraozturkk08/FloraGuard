@@ -22,8 +22,6 @@ const hata = ref('')
 onMounted(async () => {
   try {
     const [p, loc] = await Promise.all([plantsApi.get(id.value), locationsApi.list()])
-    // GEÇİCİ: bitki sahipliği ad eşleşmesiyle kontrol ediliyor (B-08)
-    if (p.owner_name !== auth.user.full_name) throw Object.assign(new Error(), { userMessage: 'Bu bitkiye erişim yetkin yok.' })
     plant.value = p
     locations.value = loc.filter((l) => l.user_id === auth.user.id)
     nickname.value = p.nickname

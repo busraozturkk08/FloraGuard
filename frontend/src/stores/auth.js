@@ -42,6 +42,10 @@ export const useAuthStore = defineStore('auth', {
       await authApi.register(fullName, email, password)
       await this.login(email, password)
     },
+    async updateProfile(body) {
+      this.user = await authApi.updateProfile(body)
+      localStorage.setItem(USER_KEY, JSON.stringify(this.user))
+    },
     logout() {
       this.token = ''
       this.user = null

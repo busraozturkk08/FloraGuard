@@ -19,6 +19,51 @@ const loading = ref(true)
 const saving = ref(false)
 const error = ref('')
 
+// ---- T-03: listede olmayan tür ----
+const araAcik = ref(false)
+const araMetni = ref('')
+const araniyor = ref(false)
+const araHata = ref('')
+const araSonuc = ref(null) // { source, results }
+const ekleniyor = ref(null)
+const eklendi = ref('')
+const disKaynak = computed(() => !!araSonuc.value && araSonuc.value.source !== 'database')
+
+async function turAra(disarida = false) {
+  araHata.value = eklendi.value = ''
+  araSonuc.value = null
+  if (araMetni.value.trim().length < 3) return (araHata.value = 'Arama için en az 3 harf yaz.')
+  araniyor.value = true
+  try {
+    araSonuc.value = await speciesApi.search(araMetni.value.trim(), disarida)
+  } catch (e) {
+    araHata.value = e.userMessage
+  } finally {
+    araniyor.value = false
+  }
+}
+
+async function turSec(s) {
+  araHata.value = eklendi.value = ''
+  if (!disKaynak.value) {
+    speciesId.value = s.id
+    araAcik.value = false
+    return
+  }
+  ekleniyor.value = s.external_id
+  try {
+    const r = await speciesApi.import(s.external_id)
+    if (!species.value.some((x) => x.id === r.species.id)) species.value.push(r.species)
+    speciesId.value = r.species.id
+    eklendi.value = r.created ? `${r.species.common_name} tür listesine eklendi.` : `${r.species.common_name} zaten listede, seçildi.`
+    araAcik.value = false
+  } catch (e) {
+    araHata.value = e.userMessage
+  } finally {
+    ekleniyor.value = null
+  }
+}
+
 const tur = computed(() => species.value.find((s) => String(s.id) === String(speciesId.value)))
 
 onMounted(async () => {
@@ -27,6 +72,11 @@ onMounted(async () => {
     species.value = sp
     const q = Number(route.query.tur) // Bitki Tanıma sonucundan gelen tür
     if (sp.some((s) => s.id === q)) speciesId.value = q
+    if (route.query.ara) {
+      araAcik.value = true
+      araMetni.value = String(route.query.ara) // Bitki Tanıma'da listemizde bulunamayan tür
+      turAra()
+    }
     locations.value = loc.filter((l) => l.user_id === auth.user.id)
     locationId.value = locations.value.length ? locations.value[0].id : 'yeni'
   } catch (e) {
@@ -87,6 +137,32 @@ async function kaydet() {
             {{ s.common_name }}{{ s.scientific_name ? ` (${s.scientific_name})` : '' }}
           </option>
         </select>
+        <div v-if="eklendi" class="info" role="status">{{ eklendi }}</div>
+        <button v-if="!araAcik" type="button" class="btn2" style="align-self:flex-start;min-height:36px" @click="araAcik = true">Türüm listede yok</button>
+      </div>
+
+      <div v-if="araAcik" style="display:flex;flex-direction:column;gap:12px;background:#F6F8F3;border-radius:12px;padding:14px">
+        <div class="field">
+          <label for="turara">Tür ara</label>
+          <input id="turara" v-model="araMetni" class="inp" type="text" maxlength="100" placeholder="Acer palmatum" @keydown.enter.prevent="turAra()" />
+          <div class="note">Latince ya da İngilizce adını yaz. Önce kendi listemize, yoksa Perenual'a bakılır.</div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn" :disabled="araniyor" @click="turAra()">{{ araniyor ? 'Aranıyor…' : 'Ara' }}</button>
+          <button type="button" class="btn2" @click="araAcik = false">Kapat</button>
+        </div>
+        <div v-if="araHata" class="err" role="alert">{{ araHata }}</div>
+        <template v-if="araSonuc">
+          <div v-if="araSonuc.source === 'mock'" class="info" role="status">Bu sonuçlar örnek (demo) veridir.</div>
+          <div v-for="s in araSonuc.results" :key="s.external_id || s.id" class="row" style="padding:8px 0">
+            <div><b>{{ s.common_name }}</b><div class="note">{{ s.scientific_name }}</div></div>
+            <button type="button" class="btn2" style="min-height:36px" :disabled="ekleniyor !== null" @click="turSec(s)">
+              {{ !disKaynak ? 'Seç' : ekleniyor === s.external_id ? 'Ekleniyor…' : 'Ekle ve seç' }}
+            </button>
+          </div>
+          <div v-if="!araSonuc.results.length" class="sub">Bu adla bir tür bulunamadı.</div>
+          <button v-if="!disKaynak" type="button" class="btn2" style="align-self:flex-start;min-height:36px" :disabled="araniyor" @click="turAra(true)">Aradığım bunlar değil, Perenual'da ara</button>
+        </template>
       </div>
 
       <div class="field">

@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
-import { plantsApi, wateringApi, weatherApi, riskApi, reminderApi } from '@/api/client'
+import { plantsApi, wateringApi, weatherApi, riskApi, reminderApi, dailyPlanApi } from '@/api/client'
 import { gunAdi, tarihEtiketi, uyariMesaji, uyariRozet, gunFarki } from '@/utils/format'
 
 const auth = useAuthStore()
@@ -42,8 +42,7 @@ async function loadRisk() {
   riskDurum.value = 'yukleniyor'
   try {
     const all = await plantsApi.list()
-    // GEÇİCİ: backend herkesin bitkisini döndürüyor (B-08), ad ile süzülüyor
-    const benim = all.filter((p) => p.owner_name === auth.user.full_name && p.is_active !== false)
+    const benim = all.filter((p) => p.is_active !== false)
     const sonuc = await Promise.allSettled(benim.map((p) => riskApi.plantForecast(p.user_plant_id)))
     const ok = sonuc.filter((r) => r.status === 'fulfilled').map((r) => r.value)
     if (benim.length && !ok.length) {
@@ -83,7 +82,11 @@ const city = computed(() => plants.value.find((p) => p.city)?.city || 'İstanbul
 async function load() {
   loading.value = true
   try {
-    plants.value = await plantsApi.needingWater(auth.user.id)
+    // Günlük plan: ertelenenler de listede kalır, yalnızca etiketlenir (H-02)
+    const plan = await dailyPlanApi.get()
+    plants.value = [...plan.wateringTasks, ...plan.postponedTasks].sort((a, b) =>
+      String(a.next_watering).localeCompare(String(b.next_watering)),
+    )
   } catch (e) {
     plantsError.value = e.userMessage
   }
@@ -105,6 +108,7 @@ async function sulandi(p) {
     // amount_ml backend'de zorunlu; şimdilik 250 ml varsayılan
     await wateringApi.create({ user_plant_id: p.user_plant_id, amount_ml: 250 })
     plants.value = plants.value.filter((x) => x.user_plant_id !== p.user_plant_id)
+    loadHatirlatma() // sulanan bitkinin hatırlatması sonraki tarihe geçer
   } catch (e) {
     plantsError.value = e.userMessage
   } finally {
@@ -118,11 +122,8 @@ function gecikme(p) {
   today.setHours(0, 0, 0, 0)
   return Math.round((today - d) / 86400000)
 }
-// H-02: yağmur varsa dış mekân bitkisinin sulaması ertelenir (kullanıcıya söylenir)
-function ertele(p) {
-  const yagis = forecast.value?.daily?.[0]?.rain_mm ?? 0
-  return p.location_type === 'outdoor' && p.city === city.value && yagis >= 1
-}
+// H-02: erteleme kararını Gateway verir (her bitkinin kendi şehrine göre)
+const ertele = (p) => p.action === 'postponed_due_to_rain'
 
 onMounted(() => {
   if (auth.role === 'user') load()

@@ -1,6 +1,12 @@
+// İş süreci (orkestrasyon): Günlük plan. Doküman 4.3, madde 1 ve H-02:
+// "Bugün sulanacaklar listesi + hava durumu birleştirilir; yağmurlu günde balkon bitkileri ertelenir."
+// Kural yalnızca burada durur; Ana Sayfa ve Sulama Takvimi bu sonucu gösterir.
 const userPlantRepository = require('../repositories/userPlantRepository');
-const weatherSnapshotService = require('./weatherSnapshotService');
+const weatherForecastService = require('./weatherForecastService');
 const riskAlertService = require('./riskAlertService');
+
+// Hava Servisi'ndeki yağmur uyarısıyla aynı eşik (weatherRules.js, RAIN_THRESHOLD_MM)
+const RAIN_THRESHOLD_MM = 1;
 
 function isOutdoorPlant(plant) {
   const locationType = String(plant.location_type || '').toLowerCase();
@@ -15,10 +21,16 @@ async function getWeatherForCity(city, cache) {
     return cache.get(key);
   }
   try {
-    const snapshot = await weatherSnapshotService.getLatestSnapshotByCity(city);
-    cache.set(key, snapshot);
-    return snapshot;
+    const { current, daily } = await weatherForecastService.getForecast(city);
+    const weather = {
+      temperature_c: current.temperature_c,
+      humidity: current.humidity,
+      rain_mm: daily[0]?.rain_mm ?? 0, // bugünün toplam yağışı
+    };
+    cache.set(key, weather);
+    return weather;
   } catch {
+    // H-05: hava servisi cevap vermezse normal sulama takvimi geçerli kalır
     cache.set(key, null);
     return null;
   }
@@ -65,7 +77,7 @@ async function buildDailyWateringPlan(userId, currentUser = null) {
   for (const plant of plantsDue) {
     const weather = await getWeatherForCity(plant.city, weatherCache);
     const rainMm = Number(weather?.rain_mm ?? 0);
-    const hasRain = !Number.isNaN(rainMm) && rainMm > 0;
+    const hasRain = rainMm >= RAIN_THRESHOLD_MM;
     const outdoor = isOutdoorPlant(plant);
 
     const baseItem = {
@@ -75,6 +87,7 @@ async function buildDailyWateringPlan(userId, currentUser = null) {
       location_name: plant.location_name,
       location_type: plant.location_type,
       city: plant.city,
+      watering_interval_days: plant.watering_interval_days,
       next_watering: plant.next_watering,
       weather: weather
         ? {

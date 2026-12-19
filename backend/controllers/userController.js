@@ -27,7 +27,27 @@ async function login(req, res, next) {
   }
 }
 
+async function updateProfile(req, res, next) {
+  try {
+    const data = await userService.updateProfile(req.user, req.body);
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function changePassword(req, res, next) {
+  try {
+    await userService.changePassword(req.user, req.body);
+    res.json({ success: true, message: 'Şifre değiştirildi.' });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
+  updateProfile,
+  changePassword,
   listUsers,
   register,
   login,

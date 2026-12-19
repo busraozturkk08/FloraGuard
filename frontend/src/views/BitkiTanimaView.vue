@@ -113,6 +113,9 @@ onBeforeUnmount(() => onizleme.value && URL.revokeObjectURL(onizleme.value))
         <template v-else>
           <h2>Tür tanınamadı</h2>
           <div class="sub">{{ sonuc.message || 'Bu fotoğraftan bir tür belirlenemedi.' }}</div>
+          <div v-if="sonuc.candidates.length" style="margin-top:14px">
+            <RouterLink :to="{ path: '/bitkilerim/yeni', query: { ara: sonuc.candidates[0].name } }" class="btn2">{{ sonuc.candidates[0].name }} türünü ara ve ekle</RouterLink>
+          </div>
         </template>
       </div>
 

@@ -1,13 +1,11 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
 import { plantsApi, symptomApi, diagnosisApi, photoApi } from '@/api/client'
 import { kisaTarih, teshisKaynak } from '@/utils/format'
 import { fotoDogrula, dosyaOku, ragVeri, yuzde } from '@/utils/foto'
 
 const route = useRoute()
-const auth = useAuthStore()
 
 const mod = ref('belirti') // belirti | foto
 const plants = ref([])
@@ -68,8 +66,7 @@ async function yukle() {
   error.value = ''
   try {
     const [all, sy] = await Promise.all([plantsApi.list(), symptomApi.list()])
-    // GEÇİCİ: backend herkesin bitkisini döndürüyor (B-08), ad ile süzülüyor
-    plants.value = all.filter((p) => p.owner_name === auth.user.full_name && p.is_active !== false)
+    plants.value = all.filter((p) => p.is_active !== false)
     symptoms.value = sy
     const q = Number(route.query.bitki)
     if (plants.value.some((p) => p.user_plant_id === q)) bitkiId.value = q

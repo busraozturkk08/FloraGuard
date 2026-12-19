@@ -44,6 +44,8 @@ export const authApi = {
   login: (email, password) => http.post('/users/login', { email, password }).then(unwrap),
   register: (full_name, email, password) =>
     http.post('/users', { full_name, email, password }).then(unwrap),
+  updateProfile: (body) => http.put('/users/me', body).then(unwrap),
+  changePassword: (current_password, new_password) => http.put('/users/me/password', { current_password, new_password }),
 }
 
 export const plantsApi = {
@@ -59,11 +61,20 @@ export const plantsApi = {
 
 export const speciesApi = {
   list: () => http.get('/species').then(unwrap),
+  // T-03: önce veritabanında arar, yoksa Perenual'a sorar. { source: 'database' | 'perenual' | 'mock', results }
+  search: (q, external = false) => http.get('/species/search', { params: { q, ...(external ? { external: 1 } : {}) } }).then(unwrap),
+  // Perenual'daki türü kataloğumuza ekler. { created, source, species }
+  import: (external_id) => http.post('/species/import', { external_id }).then(unwrap),
 }
 
 export const locationsApi = {
   list: () => http.get('/locations').then(unwrap),
   create: (payload) => http.post('/locations', payload).then(unwrap),
+}
+
+// Bugün sulanacaklar + yağmur yüzünden ertelenenler (kural Gateway'de: dailyPlanService.js)
+export const dailyPlanApi = {
+  get: () => http.get('/daily-plan').then(unwrap),
 }
 
 export const speciesDiseasesApi = {

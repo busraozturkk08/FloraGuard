@@ -1,7 +1,6 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
 import { plantsApi, speciesApi, speciesDiseasesApi, riskApi, diagnosisApi, wateringApi } from '@/api/client'
 import { sulamaMetni, isikMetni, kisaTarih, teshisKaynak, toprakMetni, ortamMetni } from '@/utils/format'
 import AppIcon from '@/components/AppIcon.vue'
@@ -9,7 +8,6 @@ import SulamaFormu from '@/components/SulamaFormu.vue'
 
 const route = useRoute()
 const router = useRouter()
-const auth = useAuthStore()
 const id = computed(() => route.params.id)
 
 const plant = ref(null)
@@ -28,11 +26,6 @@ const silOnay = ref(false)
 
 async function loadPlant() {
   plant.value = await plantsApi.get(id.value)
-  // GEÇİCİ: backend bitki sahipliğini bu uçta kontrol etmiyor (B-08)
-  if (plant.value.owner_name !== auth.user.full_name) {
-    plant.value = null
-    throw Object.assign(new Error(), { userMessage: 'Bu bitkiye erişim yetkin yok.' })
-  }
 }
 async function loadTur() {
   try {
@@ -45,7 +38,7 @@ async function loadTur() {
 }
 async function loadLogs() {
   try {
-    // GEÇİCİ: backend tüm sulamaları döndürüyor, bu bitkiye göre süzülüyor
+    // Uç, kullanıcının tüm sulamalarını döndürür; bu bitkininkiler ayrılır
     const all = await wateringApi.list()
     logs.value = all.filter((l) => l.user_plant_id === plant.value.user_plant_id)
   } catch {

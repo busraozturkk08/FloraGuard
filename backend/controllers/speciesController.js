@@ -1,4 +1,5 @@
 const speciesService = require('../services/speciesService');
+const speciesLookupService = require('../services/speciesLookupService');
 
 async function listSpecies(req, res, next) {
   try {
@@ -13,6 +14,25 @@ async function getSpecies(req, res, next) {
   try {
     const data = await speciesService.getSpeciesById(req.params.id);
     res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// T-03: önce veritabanı, yoksa Perenual (external=1 ise doğrudan Perenual)
+async function searchSpecies(req, res, next) {
+  try {
+    const data = await speciesLookupService.searchSpecies(req.query.q, { external: req.query.external === '1' });
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function importSpecies(req, res, next) {
+  try {
+    const data = await speciesLookupService.importSpecies(req.body?.external_id);
+    res.status(data.created ? 201 : 200).json({ success: true, data });
   } catch (err) {
     next(err);
   }
@@ -37,6 +57,8 @@ async function updateSpecies(req, res, next) {
 }
 
 module.exports = {
+  searchSpecies,
+  importSpecies,
   createSpecies,
   updateSpecies,
   listSpecies,

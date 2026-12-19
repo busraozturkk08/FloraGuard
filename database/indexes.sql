@@ -32,3 +32,6 @@ CREATE INDEX IF NOT EXISTS idx_reminders_pending
     ON reminders (remind_date) WHERE is_sent = FALSE;
 
 CREATE INDEX IF NOT EXISTS idx_api_keys_user ON api_keys (user_id);
+
+-- Son sulama tarihi (bugün sulanacaklar ve geciken bitkiler sorguları)
+CREATE INDEX IF NOT EXISTS idx_user_plants_last_watered ON user_plants (last_watered_at);

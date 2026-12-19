@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1040" width="1600" height="1040" font-family="Inter, Segoe UI, Arial, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3E4C43"/></marker></defs><rect width="1600" height="1040" fill="#fff"/><text x="30" y="48" font-size="26" font-weight="700" fill="#1B2A1F" text-anchor="start">FloraGuard: 6 katmanlı servis odaklı mimari</text>
+<rect x="30" y="80" width="1540" height="96" rx="14" fill="#F1F6EE" stroke="#C9D8C4" stroke-width="1.5" />
+<text x="50" y="122.0" font-size="17" font-weight="700" fill="#1B5E20" text-anchor="start">1. Sunum</text>
+<text x="50" y="144.0" font-size="13" font-weight="400" fill="#4A584F" text-anchor="start">Vue.js, port 5173</text>
+<rect x="30" y="232" width="1540" height="96" rx="14" fill="#F1F6EE" stroke="#C9D8C4" stroke-width="1.5" />
+<text x="50" y="274.0" font-size="17" font-weight="700" fill="#1B5E20" text-anchor="start">2. Gateway</text>
+<text x="50" y="296.0" font-size="13" font-weight="400" fill="#4A584F" text-anchor="start">Node.js / Express, port 3000</text>
+<rect x="30" y="384" width="1540" height="96" rx="14" fill="#F1F6EE" stroke="#C9D8C4" stroke-width="1.5" />
+<text x="50" y="426.0" font-size="17" font-weight="700" fill="#1B5E20" text-anchor="start">3. İş süreçleri</text>
+<text x="50" y="448.0" font-size="13" font-weight="400" fill="#4A584F" text-anchor="start">Orkestrasyon</text>
+<rect x="30" y="560" width="1540" height="120" rx="14" fill="#F1F6EE" stroke="#C9D8C4" stroke-width="1.5" />
+<text x="50" y="614.0" font-size="17" font-weight="700" fill="#1B5E20" text-anchor="start">4. Servis</text>
+<text x="50" y="636.0" font-size="13" font-weight="400" fill="#4A584F" text-anchor="start">Node.js servisleri</text>
+<rect x="30" y="760" width="905" height="96" rx="14" fill="#F1F6EE" stroke="#C9D8C4" stroke-width="1.5" />
+<text x="50" y="802.0" font-size="17" font-weight="700" fill="#1B5E20" text-anchor="start">5. Veri erişim</text>
+<text x="50" y="824.0" font-size="13" font-weight="400" fill="#4A584F" text-anchor="start">SQL yalnızca burada</text>
+<rect x="30" y="912" width="905" height="96" rx="14" fill="#F1F6EE" stroke="#C9D8C4" stroke-width="1.5" />
+<text x="50" y="954.0" font-size="17" font-weight="700" fill="#1B5E20" text-anchor="start">6. Veritabanı</text>
+<text x="50" y="976.0" font-size="13" font-weight="400" fill="#4A584F" text-anchor="start">PostgreSQL, 15 tablo</text>
+<rect x="330" y="98" width="1230" height="60" rx="10" fill="#fff" stroke="#2E7D32" stroke-width="1.5" />
+<text x="945.0" y="124.0" font-size="16" font-weight="600" fill="#1B2A1F" text-anchor="middle">Vue arayüzü</text>
+<text x="945.0" y="145.0" font-size="13" font-weight="400" fill="#4A584F" text-anchor="middle">Misafir, kullanıcı ve yönetici ekranları</text>
+<rect x="330" y="250" width="1230" height="60" rx="10" fill="#fff" stroke="#2E7D32" stroke-width="1.5" />
+<text x="945.0" y="276.0" font-size="16" font-weight="600" fill="#1B2A1F" text-anchor="middle">REST API</text>
+<text x="945.0" y="297.0" font-size="13" font-weight="400" fill="#4A584F" text-anchor="middle">Giriş (JWT), rol kontrolü, yönlendirme</text>
+<rect x="330" y="402" width="285" height="60" rx="10" fill="#fff" stroke="#2E7D32" stroke-width="1.5" />
+<text x="472.5" y="428.0" font-size="16" font-weight="600" fill="#1B2A1F" text-anchor="middle">Günlük plan</text>
+<text x="472.5" y="449.0" font-size="13" font-weight="400" fill="#4A584F" text-anchor="middle">Sulama + hava</text>
+<rect x="645" y="402" width="285" height="60" rx="10" fill="#fff" stroke="#2E7D32" stroke-width="1.5" />
+<text x="787.5" y="428.0" font-size="16" font-weight="600" fill="#1B2A1F" text-anchor="middle">Teşhis</text>
+<text x="787.5" y="449.0" font-size="13" font-weight="400" fill="#4A584F" text-anchor="middle">Belirti ya da fotoğraf</text>
+<rect x="960" y="402" width="285" height="60" rx="10" fill="#fff" stroke="#2E7D32" stroke-width="1.5" />
+<text x="1102.5" y="428.0" font-size="16" font-weight="600" fill="#1B2A1F" text-anchor="middle">Risk uyarısı</text>
+<text x="1102.5" y="449.0" font-size="13" font-weight="400" fill="#4A584F" text-anchor="middle">Hava + hastalık eşikleri</text>
+<rect x="1275" y="402" width="285" height="60" rx="10" fill="#fff" stroke="#2E7D32" stroke-width="1.5" />
+<text x="1417.5" y="428.0" font-size="16" font-weight="600" fill="#1B2A1F" text-anchor="middle">Yeni tür ekleme</text>
+<text x="1417.5" y="449.0" font-size="13" font-weight="400" fill="#4A584F" text-anchor="middle">Veritabanı, yoksa dış API</text>
+<rect x="330" y="584" width="230" height="72" rx="10" fill="#fff" stroke="#2E7D32" stroke-width="1.5" />
+<text x="445.0" y="616.0" font-size="16" font-weight="600" fill="#1B2A1F" text-anchor="middle">Teşhis Servisi</text>
+<text x="445.0" y="637.0" font-size="13" font-weight="400" fill="#4A584F" text-anchor="middle">port 4002</text>
+<path d="M445 480V580" fill="none" stroke="#3E4C43" stroke-width="2" marker-end="url(#a)"/>
+<rect x="420.2" y="510" width="49.6" height="24" rx="12" fill="#fff" stroke="#8A4B08" stroke-width="1.5" />
+<text x="445" y="527" font-size="13.5" font-weight="600" fill="#8A4B08" text-anchor="middle">SOAP</text>
+<rect x="580" y="584" width="230" height="72" rx="10" fill="#fff" stroke="#2E7D32" stroke-width="1.5" />
+<text x="695.0" y="616.0" font-size="16" font-weight="600" fill="#1B2A1F" text-anchor="middle">Risk Servisi</text>
+<text x="695.0" y="637.0" font-size="13" font-weight="400" fill="#4A584F" text-anchor="middle">port 50051</text>
+<path d="M695 480V580" fill="none" stroke="#3E4C43" stroke-width="2" marker-end="url(#a)"/>
+<rect x="670.2" y="510" width="49.6" height="24" rx="12" fill="#fff" stroke="#175580" stroke-width="1.5" />
+<text x="695" y="527" font-size="13.5" font-weight="600" fill="#175580" text-anchor="middle">gRPC</text>
+<rect x="830" y="584" width="230" height="72" rx="10" fill="#fff" stroke="#2E7D32" stroke-width="1.5" />
+<text x="945.0" y="616.0" font-size="16" font-weight="600" fill="#1B2A1F" text-anchor="middle">Tanıma Servisi</text>
+<text x="945.0" y="637.0" font-size="13" font-weight="400" fill="#4A584F" text-anchor="middle">port 4000</text>
+<path d="M945 480V580" fill="none" stroke="#3E4C43" stroke-width="2" marker-end="url(#a)"/>
+<rect x="920.2" y="510" width="49.6" height="24" rx="12" fill="#fff" stroke="#4A584F" stroke-width="1.5" />
+<text x="945" y="527" font-size="13.5" font-weight="600" fill="#4A584F" text-anchor="middle">REST</text>
+<rect x="1080" y="584" width="230" height="72" rx="10" fill="#fff" stroke="#2E7D32" stroke-width="1.5" />
+<text x="1195.0" y="616.0" font-size="16" font-weight="600" fill="#1B2A1F" text-anchor="middle">Bilgi Servisi</text>
+<text x="1195.0" y="637.0" font-size="13" font-weight="400" fill="#4A584F" text-anchor="middle">port 50052</text>
+<path d="M1195 480V580" fill="none" stroke="#3E4C43" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1170.2" y="510" width="49.6" height="24" rx="12" fill="#fff" stroke="#175580" stroke-width="1.5" />
+<text x="1195" y="527" font-size="13.5" font-weight="600" fill="#175580" text-anchor="middle">gRPC</text>
+<rect x="1330" y="584" width="230" height="72" rx="10" fill="#fff" stroke="#2E7D32" stroke-width="1.5" />
+<text x="1445.0" y="616.0" font-size="16" font-weight="600" fill="#1B2A1F" text-anchor="middle">Hava Servisi</text>
+<text x="1445.0" y="637.0" font-size="13" font-weight="400" fill="#4A584F" text-anchor="middle">port 4001</text>
+<path d="M1445 480V580" fill="none" stroke="#3E4C43" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1420.2" y="510" width="49.6" height="24" rx="12" fill="#fff" stroke="#4A584F" stroke-width="1.5" />
+<text x="1445" y="527" font-size="13.5" font-weight="600" fill="#4A584F" text-anchor="middle">REST</text>
+<path d="M945 176V228" fill="none" stroke="#3E4C43" stroke-width="2" marker-end="url(#a)"/>
+<rect x="890.8" y="190" width="108.4" height="24" rx="12" fill="#fff" stroke="#1B5E20" stroke-width="1.5" />
+<text x="945" y="207" font-size="13.5" font-weight="600" fill="#1B5E20" text-anchor="middle">HTTP / JSON</text>
+<path d="M945 328V380" fill="none" stroke="#3E4C43" stroke-width="2" marker-end="url(#a)"/>
+<rect x="865.6" y="342" width="158.8" height="24" rx="12" fill="#fff" stroke="#4A584F" stroke-width="1.5" />
+<text x="945" y="359" font-size="13.5" font-weight="600" fill="#4A584F" text-anchor="middle">fonksiyon çağrısı</text>
+<rect x="250" y="778" width="330" height="60" rx="10" fill="#fff" stroke="#2E7D32" stroke-width="1.5" />
+<text x="415.0" y="804.0" font-size="16" font-weight="600" fill="#1B2A1F" text-anchor="middle">Gateway repository</text>
+<text x="415.0" y="825.0" font-size="13" font-weight="400" fill="#4A584F" text-anchor="middle">backend/repositories</text>
+<rect x="600" y="778" width="320" height="60" rx="10" fill="#fff" stroke="#2E7D32" stroke-width="1.5" />
+<text x="760.0" y="804.0" font-size="16" font-weight="600" fill="#1B2A1F" text-anchor="middle">Servis veri erişimi</text>
+<text x="760.0" y="825.0" font-size="13" font-weight="400" fill="#4A584F" text-anchor="middle">services/*/src/dataAccess</text>
+<path d="M280 480V774" fill="none" stroke="#3E4C43" stroke-width="2" marker-end="url(#a)"/>
+<path d="M445 656V716H650V774" fill="none" stroke="#3E4C43" stroke-width="2" marker-end="url(#a)"/>
+<path d="M695 656V774" fill="none" stroke="#3E4C43" stroke-width="2" marker-end="url(#a)"/>
+<path d="M870 656V774" fill="none" stroke="#3E4C43" stroke-width="2" marker-end="url(#a)"/>
+<rect x="955" y="760" width="615" height="248" rx="14" fill="#FFF9EF" stroke="#E0B873" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="1262" y="985" font-size="17" font-weight="700" fill="#8A4B08" text-anchor="middle">Hazır (dış) API'ler</text>
+<rect x="970" y="836" width="182" height="90" rx="10" fill="#fff" stroke="#C98A2B" stroke-width="1.5" />
+<text x="1061" y="876" font-size="16" font-weight="600" fill="#1B2A1F" text-anchor="middle">Plant.id</text>
+<text x="1061" y="898" font-size="13" font-weight="400" fill="#4A584F" text-anchor="middle">Tür ve hastalık tanıma</text>
+<path d="M1020 656V832" fill="none" stroke="#8A4B08" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1172" y="836" width="182" height="90" rx="10" fill="#fff" stroke="#C98A2B" stroke-width="1.5" />
+<text x="1263" y="876" font-size="16" font-weight="600" fill="#1B2A1F" text-anchor="middle">Perenual</text>
+<text x="1263" y="898" font-size="13" font-weight="400" fill="#4A584F" text-anchor="middle">Tür bakım bilgisi</text>
+<path d="M1210 656V832" fill="none" stroke="#8A4B08" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1374" y="836" width="182" height="90" rx="10" fill="#fff" stroke="#C98A2B" stroke-width="1.5" />
+<text x="1465" y="876" font-size="16" font-weight="600" fill="#1B2A1F" text-anchor="middle">Open-Meteo</text>
+<text x="1465" y="898" font-size="13" font-weight="400" fill="#4A584F" text-anchor="middle">Hava tahmini</text>
+<path d="M1445 656V832" fill="none" stroke="#8A4B08" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1233.0" y="712" width="58.0" height="24" rx="12" fill="#fff" stroke="#8A4B08" stroke-width="1.5" />
+<text x="1262" y="729" font-size="13.5" font-weight="600" fill="#8A4B08" text-anchor="middle">HTTPS</text>
+<rect x="250" y="930" width="670" height="60" rx="10" fill="#fff" stroke="#2E7D32" stroke-width="1.5" />
+<text x="585.0" y="956.0" font-size="16" font-weight="600" fill="#1B2A1F" text-anchor="middle">FloraGuard veritabanı</text>
+<text x="585.0" y="977.0" font-size="13" font-weight="400" fill="#4A584F" text-anchor="middle">Tablolar, view, fonksiyon, prosedür ve trigger</text>
+<path d="M415 838V926" fill="none" stroke="#3E4C43" stroke-width="2" marker-end="url(#a)"/>
+<path d="M760 838V926" fill="none" stroke="#3E4C43" stroke-width="2" marker-end="url(#a)"/>
+<rect x="566.4" y="872" width="41.2" height="24" rx="12" fill="#fff" stroke="#4A584F" stroke-width="1.5" />
+<text x="587" y="889" font-size="13.5" font-weight="600" fill="#4A584F" text-anchor="middle">SQL</text></svg>

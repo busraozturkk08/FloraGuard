@@ -1,11 +1,9 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useAuthStore } from '@/stores/auth'
 import { plantsApi } from '@/api/client'
 import { sulamaMetni } from '@/utils/format'
 import AppIcon from '@/components/AppIcon.vue'
 
-const auth = useAuthStore()
 const plants = ref([])
 const loading = ref(true)
 const error = ref('')
@@ -17,9 +15,7 @@ async function load() {
   error.value = ''
   try {
     const all = await plantsApi.list()
-    // GEÇİCİ: backend şu an herkesin bitkisini döndürüyor (B-08).
-    // Backend düzelince bu süzme kaldırılacak.
-    plants.value = all.filter((p) => p.owner_name === auth.user.full_name && p.is_active !== false)
+    plants.value = all.filter((p) => p.is_active !== false)
   } catch (e) {
     error.value = e.userMessage
   } finally {

@@ -1,14 +1,12 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
-import { useAuthStore } from '@/stores/auth'
-import { plantsApi, wateringApi, weatherApi } from '@/api/client'
+import { plantsApi, wateringApi, dailyPlanApi } from '@/api/client'
 import { sulamaMetni, gunFarki, kisaTarih } from '@/utils/format'
 import SulamaFormu from '@/components/SulamaFormu.vue'
 
-const auth = useAuthStore()
 const plants = ref([])
 const logs = ref([])
-const yagis = ref({}) // şehir -> bugünkü yağış (mm)
+const ertelenenler = ref(new Set()) // yağmur yüzünden ertelenen bitkilerin id'leri
 const loading = ref(true)
 const error = ref('')
 const actionError = ref('')
@@ -23,8 +21,7 @@ const aralikHata = ref('')
 
 async function loadPlants() {
   const all = await plantsApi.list()
-  // GEÇİCİ: backend herkesin bitkisini döndürüyor (B-08), ad ile süzülüyor
-  plants.value = all.filter((p) => p.owner_name === auth.user.full_name && p.is_active !== false)
+  plants.value = all.filter((p) => p.is_active !== false)
 }
 async function loadLogs() {
   try {
@@ -33,14 +30,14 @@ async function loadLogs() {
     logs.value = []
   }
 }
-async function loadYagis() {
-  const cities = [...new Set(plants.value.filter((p) => p.location_type === 'outdoor').map((p) => p.city))]
-  const res = await Promise.allSettled(cities.map((c) => weatherApi.forecast(c)))
-  const m = {}
-  res.forEach((r, i) => {
-    if (r.status === 'fulfilled') m[cities[i]] = r.value.daily?.[0]?.rain_mm ?? 0
-  })
-  yagis.value = m // hava servisi çökerse yağış bilgisi boş kalır, takvim yine çalışır (H-05)
+// H-02: erteleme kararını Gateway verir. Alınamazsa takvim etiketsiz çalışır (H-05).
+async function loadPlan() {
+  try {
+    const plan = await dailyPlanApi.get()
+    ertelenenler.value = new Set(plan.postponedTasks.map((t) => t.user_plant_id))
+  } catch {
+    ertelenenler.value = new Set()
+  }
 }
 
 async function load() {
@@ -55,7 +52,7 @@ async function load() {
   }
   loading.value = false
   loadLogs()
-  loadYagis()
+  loadPlan()
 }
 
 const satirlar = computed(() => plants.value.map((p) => ({ ...p, fark: gunFarki(p.next_watering_date) })))
@@ -104,7 +101,7 @@ function sekme(t) {
   gun.value = null
 }
 const ertele = (p) =>
-  p.location_type === 'outdoor' && (yagis.value[p.city] ?? 0) >= 1 && bugunMu(p) // H-02
+  ertelenenler.value.has(p.user_plant_id) && bugunMu(p) // H-02
 const durum = (p) => (p.fark === null ? { text: 'Hiç sulanmadı', cls: 'o' } : sulamaMetni(p.next_watering_date))
 
 async function yenile() {

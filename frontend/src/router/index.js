@@ -23,6 +23,7 @@ const routes = [
       { path: 'bitkilerim/:id/duzenle', name: 'bitki-duzenle', component: () => import('@/views/BitkiDuzenleView.vue'), meta: { ...user, title: 'Bitki Düzenle' } },
       { path: 'bitkilerim/:id', name: 'bitki-detay', component: () => import('@/views/BitkiDetayView.vue'), meta: { ...user, title: 'Bitki Detay', req: 'S-05, D-06, D-08' } },
       { path: 'sulama-takvimi', name: 'sulama', component: () => import('@/views/SulamaView.vue'), meta: { ...user, title: 'Sulama Takvimi', req: 'S-01..S-07' } },
+      { path: 'profil', name: 'profil', component: () => import('@/views/ProfilView.vue'), meta: { requiresAuth: true, title: 'Profil', req: 'K-07' } },
       { path: 'hava', name: 'hava', component: () => import('@/views/HavaView.vue'), meta: { ...user, title: 'Hava Durumu', req: 'H-01..H-05' } },
       { path: 'teshis', name: 'teshis', component: () => import('@/views/TeshisView.vue'), meta: { ...user, title: 'Teşhis', req: 'D-01..D-08' } },
       { path: 'bitki-tanima', name: 'tanima', component: () => import('@/views/BitkiTanimaView.vue'), meta: { ...user, title: 'Bitki Tanıma', req: 'N-01, N-02, N-04' } },

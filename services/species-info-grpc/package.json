@@ -1,0 +1,19 @@
+{
+  "name": "floraguard-species-info-grpc",
+  "version": "1.0.0",
+  "description": "FloraGuard Bilgi Servisi (gRPC) - Perenual sarmalayıcı: tür arama ve bakım bilgisi",
+  "main": "src/server.js",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.13.0",
+    "@grpc/proto-loader": "^0.7.15",
+    "dotenv": "^18.0.10"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

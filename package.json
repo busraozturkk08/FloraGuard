@@ -3,9 +3,9 @@
   "private": true,
   "description": "FloraGuard: tüm servisleri, Gateway'i ve arayüzü tek komutla başlatır.",
   "scripts": {
-    "install:all": "npm --prefix backend install && npm --prefix frontend install && npm --prefix services/weather-service install && npm --prefix services/diagnosis-soap install && npm --prefix services/risk-grpc install && npm --prefix services/plant-id-service install",
-    "dev": "concurrently -n hava,soap,grpc,tanima,backend,web -c blue,magenta,yellow,cyan,green,white \"npm --prefix services/weather-service start\" \"npm --prefix services/diagnosis-soap start\" \"npm --prefix services/risk-grpc start\" \"npm --prefix services/plant-id-service start\" \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
-    "test": "npm --prefix services/weather-service test && npm --prefix services/diagnosis-soap test && npm --prefix services/risk-grpc test && npm --prefix services/plant-id-service test"
+    "install:all": "npm --prefix backend install && npm --prefix frontend install && npm --prefix services/weather-service install && npm --prefix services/diagnosis-soap install && npm --prefix services/risk-grpc install && npm --prefix services/species-info-grpc install && npm --prefix services/plant-id-service install",
+    "dev": "concurrently -n hava,soap,grpc,bilgi,tanima,backend,web -c blue,magenta,yellow,red,cyan,green,white \"npm --prefix services/weather-service start\" \"npm --prefix services/diagnosis-soap start\" \"npm --prefix services/risk-grpc start\" \"npm --prefix services/species-info-grpc start\" \"npm --prefix services/plant-id-service start\" \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "test": "npm --prefix services/weather-service test && npm --prefix services/diagnosis-soap test && npm --prefix services/risk-grpc test && npm --prefix services/species-info-grpc test && npm --prefix services/plant-id-service test"
   },
   "devDependencies": {
     "concurrently": "^9.0.0"

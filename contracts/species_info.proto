@@ -1,0 +1,51 @@
+// FloraGuard - Bilgi Servisi (gRPC) sözleşmesi
+// Servis kataloğu: "Bilgi Servisi | gRPC | Tür bilgisi getir, tür ara"
+// Veritabanımızda olmayan türleri Perenual'dan (hazır dış API) getirir. Gereksinim: T-03
+//
+// Bu dosyayı hem servis (services/species-info-grpc) hem de Gateway (backend) okur.
+// Alan numaraları (= 1, = 2 ...) değiştirilmemelidir; yeni alan eklenirse yeni numara verilir.
+
+syntax = "proto3";
+
+package floraguard.speciesinfo;
+
+service SpeciesInfoService {
+  // Ada göre tür ara (İngilizce ya da Latince ad)
+  rpc SearchSpecies (SearchRequest) returns (SearchResponse);
+
+  // Tek bir türün bakım bilgisi, species tablosunun alanlarına çevrilmiş olarak
+  rpc GetSpecies (SpeciesRequest) returns (SpeciesInfo);
+}
+
+message SearchRequest {
+  string query = 1;
+}
+
+message SpeciesSummary {
+  int32  external_id     = 1; // Perenual'daki numara
+  string common_name     = 2;
+  string scientific_name = 3;
+}
+
+message SearchResponse {
+  repeated SpeciesSummary results = 1;
+  string source = 2; // "perenual" ya da "mock"
+  bool   cached = 3;
+}
+
+message SpeciesRequest {
+  int32 external_id = 1;
+}
+
+message SpeciesInfo {
+  int32  external_id            = 1;
+  string common_name            = 2;
+  string scientific_name        = 3;
+  int32  watering_interval_days = 4;
+  string light_need             = 5; // low | medium | high
+  string soil_type              = 6; // boş = bilinmiyor
+  string habitat                = 7; // indoor | outdoor | both
+  optional int32 min_temp_c     = 8; // yoksa bilinmiyor (0 gerçek bir değerdir)
+  string care_notes             = 9;
+  string source                 = 10; // "perenual" ya da "mock"
+}

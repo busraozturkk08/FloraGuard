@@ -98,8 +98,8 @@ onBeforeUnmount(() => document.removeEventListener('click', disTiklama))
           <div class="menu">
             <div class="in">
               <div class="mh"><b>{{ auth.user.full_name }}</b><div class="note">{{ auth.user.email }}</div></div>
-              <a href="#" @click.prevent><AppIcon name="user" />Profil Bilgileri</a>
-              <a href="#" @click.prevent><AppIcon name="lock" />Şifre Değiştir</a>
+              <RouterLink to="/profil"><AppIcon name="user" />Profil Bilgileri</RouterLink>
+              <RouterLink to="/profil#sifre"><AppIcon name="lock" />Şifre Değiştir</RouterLink>
               <button class="mi out" @click="cikis"><AppIcon name="out" />Çıkış Yap</button>
             </div>
           </div>

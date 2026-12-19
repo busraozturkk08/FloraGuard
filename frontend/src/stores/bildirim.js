@@ -4,7 +4,6 @@ import { useAuthStore } from './auth'
 import { tarihEtiketi, uyariMesaji, gunFarki } from '@/utils/format'
 
 // Bildirim zili için: bugün sulanacaklar, hava x hastalık riskleri, hava uyarıları.
-// NOT: Hatırlatma (M-02) ucu backend'de hazır olunca buraya eklenecek.
 export const useBildirimStore = defineStore('bildirim', {
   state: () => ({ sulama: 0, hatirlatma: [], riskler: [], hava: [], yuklendi: 0, yukleniyor: false }),
   getters: {
@@ -23,8 +22,7 @@ export const useBildirimStore = defineStore('bildirim', {
           reminderApi.list().catch(() => []),
         ])
         this.sulama = bekleyen.length
-        // GEÇİCİ: backend herkesin bitkisini döndürüyor (B-08), ad ile süzülüyor
-        const benim = tum.filter((p) => p.owner_name === auth.user.full_name && p.is_active !== false)
+        const benim = tum.filter((p) => p.is_active !== false)
 
         const ad = Object.fromEntries(benim.map((p) => [p.user_plant_id, p.nickname]))
         this.hatirlatma = hat
