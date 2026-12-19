@@ -53,6 +53,7 @@ async function importSpecies(rawExternalId) {
     care_notes: info.care_notes,
     soil_type: info.soil_type || null,
     habitat: info.habitat,
+    needs_review: true, // hemen kullanılabilir; yönetici sonradan kontrol eder
   };
 
   try {

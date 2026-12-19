@@ -40,6 +40,7 @@ Boş bir `floraguard` veritabanında, pgAdmin Query Tool ile sırayla çalışt�
 | 9 | `seed_ek.sql` | Teşhis, bitki tanıma ve risk uyarısı örnek verisi |
 | 10 | `seed_ek2.sql` | Toprak tipleri, hatırlatmalar, hastalık İngilizce adları, belirtiler, API anahtarları |
 | 11 | `migration_belirti_teshisi.sql` | Belirtiyle teşhis için `diagnoses` tablosuna `source` (photo/symptom) alanı; belirtili teşhiste fotoğraf zorunlu değil |
+| - | `migration_tur_kontrol.sql` | Yalnızca eskiden kurulmuş veritabanları için: `species.needs_review` alanını ekler, örnek bitkilerin karışmış türlerini düzeltir |
 | - | `rapor_sorgulari.sql` | Örnek rapor sorguları (isteğe bağlı, sadece okur) |
 
 ### Tablolar
@@ -141,7 +142,7 @@ Servis sözleşmeleri (A-03): `contracts/diagnosis.wsdl`, `contracts/risk.proto`
 Hazır API'ler: **Open-Meteo** (anahtar gerekmez; tahminler 30 dakika önbellekte tutulur) **Plant.id** (fotoğraftan tür ve hastalık) ve **Perenual** (listemizde olmayan türün bakım bilgisi).
 
 #### Listede olmayan tür (T-03)
-Bitki Ekle ekranında "Türüm listede yok" ile aranır: önce `species` tablosuna, sonuç yoksa Bilgi Servisi üzerinden Perenual'a bakılır. Kullanıcının seçtiği tür `species` tablosuna kaydedilir, sonraki aramalarda veritabanından gelir. `backend/.env` içinde `PERENUAL_API_KEY` boşsa servis 2 örnek türle **sahte modda** çalışır. Perenual'ın sulama ya da ışık bilgisini vermediği türler eklenmez.
+Bitki Ekle ekranında "Türüm listede yok" ile aranır: önce `species` tablosuna, sonuç yoksa Bilgi Servisi üzerinden Perenual'a bakılır. Kullanıcının seçtiği tür `species` tablosuna kaydedilir, sonraki aramalarda veritabanından gelir. Bu türler `needs_review = true` ile eklenir: kullanıcı hemen kullanır, yönetici değerleri sonradan kontrol eder. `backend/.env` içinde `PERENUAL_API_KEY` boşsa servis 2 örnek türle **sahte modda** çalışır. Perenual'ın sulama ya da ışık bilgisini vermediği türler eklenmez.
 
 #### Tanıma Servisi (Plant.id) sözleşmesi
 - `POST /identify` ve `POST /diagnose` (eski adlarıyla `/api/rag/identify`, `/api/rag/diagnose` de çalışır). Gövde: `{ "image_base64": "<base64 ya da data:image/...;base64,...>" }`
@@ -202,6 +203,7 @@ Tümü `Authorization: Bearer <token>` ister.
 | POST | `/api/weather/refresh` | (admin) Gövde `{ "city": "İzmir" }` ya da boş (tüm şehirler). Anlık değeri kaydeder; trigger risk uyarılarını ve hatırlatmaları üretir |
 | GET | `/api/species/search?q=Acer` | Tür ara: önce veritabanı, yoksa Perenual (`external=1` ise doğrudan Perenual) |
 | POST | `/api/species/import` | Gövde `{ "external_id": 12 }`; Perenual'daki türü kataloğa ekler |
+| PATCH | `/api/species/:id/review` | (admin) Perenual'dan gelen türü "kontrol edildi" yapar (`needs_review: false`) |
 | GET | `/api/daily-plan` | Bugün sulanacaklar ve yağmur yüzünden ertelenenler |
 | PUT | `/api/users/me` | Gövde `{ "full_name", "email", "current_password" }` |
 | PUT | `/api/users/me/password` | Gövde `{ "current_password", "new_password" }` |

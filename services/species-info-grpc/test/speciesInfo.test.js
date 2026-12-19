@@ -66,6 +66,11 @@ test('ışık, toprak ve en düşük sıcaklık tablomuzun değerlerine çevrili
   assert.strictEqual(minTempC({}), undefined);
 });
 
+test('adın sonundaki yıldız temizlenir', () => {
+  const info = toSpeciesInfo({ ...FIR, common_name: 'Aoyagi Japanese Maple*' }, 'perenual');
+  assert.strictEqual(info.common_name, 'Aoyagi Japanese Maple');
+});
+
 test('kapalı tür için değer uydurulmaz', () => {
   assert.strictEqual(toSpeciesInfo(LOCKED, 'perenual'), null);
 });

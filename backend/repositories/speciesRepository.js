@@ -23,7 +23,8 @@ async function findAllSpecies() {
       min_temp_c,
       care_notes,
       soil_type,
-      habitat
+      habitat,
+      needs_review
     FROM species
     ORDER BY id ASC
   `;
@@ -42,7 +43,8 @@ async function findSpeciesById(id) {
       min_temp_c,
       care_notes,
       soil_type,
-      habitat
+      habitat,
+      needs_review
     FROM species
     WHERE id = $1
   `;
@@ -60,8 +62,9 @@ async function findSpeciesByCommonName(commonName) {
   return rows[0] || null;
 }
 
+// needs_review SPECIES_COLUMNS içinde değildir: istek gövdesinden değil, yalnızca kodun kendisinden gelir
 async function createSpecies(fields) {
-  const columns = SPECIES_COLUMNS.filter((c) => fields[c] !== undefined);
+  const columns = [...SPECIES_COLUMNS, 'needs_review'].filter((c) => fields[c] !== undefined);
   const placeholders = columns.map((_, i) => `$${i + 1}`).join(', ');
   const query = `
     INSERT INTO species (${columns.join(', ')})
@@ -79,7 +82,13 @@ async function updateSpecies(id, fields) {
   return rows[0] || null;
 }
 
+async function markReviewed(id) {
+  const { rows } = await pool.query('UPDATE species SET needs_review = FALSE WHERE id = $1 RETURNING *', [id]);
+  return rows[0] || null;
+}
+
 module.exports = {
+  markReviewed,
   findAllSpecies,
   findSpeciesById,
   findSpeciesByScientificName,

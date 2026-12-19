@@ -56,7 +56,17 @@ async function updateSpecies(req, res, next) {
   }
 }
 
+async function reviewSpecies(req, res, next) {
+  try {
+    const data = await speciesService.reviewSpecies(req.params.id);
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
+  reviewSpecies,
   searchSpecies,
   importSpecies,
   createSpecies,

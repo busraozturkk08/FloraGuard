@@ -49,7 +49,8 @@ function minTempC(raw) {
 function toSummary(raw) {
   return {
     external_id: raw.id,
-    common_name: text(raw.common_name) || firstName(raw.scientific_name),
+    common_name: text(raw.common_name).replace(/[*\s]+$/, '') || // Perenual bazı adların sonuna * koyuyor
+      firstName(raw.scientific_name),
     scientific_name: firstName(raw.scientific_name),
   };
 }

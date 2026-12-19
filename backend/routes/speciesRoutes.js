@@ -14,5 +14,6 @@ router.get('/:id', speciesController.getSpecies);
 // Tür bilgilerini elle yalnızca yönetici ekler ve değiştirir (Y-01)
 router.post('/', authenticateToken, authorizeRoles('admin'), speciesController.createSpecies);
 router.put('/:id', authenticateToken, authorizeRoles('admin'), speciesController.updateSpecies);
+router.patch('/:id/review', authenticateToken, authorizeRoles('admin'), speciesController.reviewSpecies);
 
 module.exports = router;

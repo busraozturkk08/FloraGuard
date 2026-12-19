@@ -25,7 +25,9 @@ async function loadHatirlatma() {
     const [h, tum] = await Promise.all([reminderApi.list(), plantsApi.list().catch(() => [])])
     const ad = Object.fromEntries(tum.map((p) => [p.user_plant_id, p.nickname]))
     hatirlatmalar.value = h
-      .filter((x) => gunFarki(x.remind_date) === 0)
+      .map((x) => ({ ...x, fark: gunFarki(x.remind_date) }))
+      // Bugünküler ve günü geçtiği hâlde hâlâ bekleyen sulamalar
+      .filter((x) => !x.is_sent && (x.fark === 0 || (x.fark < 0 && x.reminder_type === 'watering')))
       .map((x) => ({ ...x, bitki: ad[x.user_plant_id] || 'Bitki' }))
     hatirDurum.value = 'tamam'
   } catch {
@@ -206,7 +208,8 @@ onMounted(() => {
           <template v-else>
             <div v-for="h in hatirlatmalar" :key="h.id" class="row">
               <div><b>{{ h.bitki }}</b><div class="sub">{{ h.message }}</div></div>
-              <span class="badge g">{{ hatirTur[h.reminder_type] || 'Hatırlatma' }}</span>
+              <span v-if="h.fark < 0" class="badge r">{{ -h.fark }} gün gecikti</span>
+              <span v-else class="badge g">{{ hatirTur[h.reminder_type] || 'Hatırlatma' }}</span>
             </div>
             <div v-if="!hatirlatmalar.length" class="sub">Bugün için hatırlatma yok.</div>
           </template>

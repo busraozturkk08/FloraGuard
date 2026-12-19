@@ -201,16 +201,16 @@ SELECT l.id, s.id, v.nickname,
 FROM (VALUES
   ('Ayşe - Salon',           1, 'Salon Bitkim',     120, 3),
   ('Ayşe - Salon',           2, 'Köşe Yeşili',       90, 5),
-  ('Ayşe - Balkon',         41, 'Fesleğenim',        40, 1),
+  ('Ayşe - Balkon',         42, 'Fesleğenim',        40, 1),
   ('Mehmet - Çalışma Odası',11, 'Masa Kaktüsü',     200, 10),
   ('Mehmet - Bahçe',        21, 'Bahçe Gülü',       300, 2),
   ('Mehmet - Bahçe',        22, 'Sarı Çiçek',       150, 4),
   ('Zeynep - Oturma Odası',  3, 'Oturma Odası Bitkisi', 60, 6),
   ('Zeynep - Sebze Bahçesi',31, 'Domateslerim',      70, 1),
   ('Zeynep - Sebze Bahçesi',32, 'Biberlerim',        65, 2),
-  ('Zeynep - Teras',        42, 'Nanem',             30, 2),
+  ('Zeynep - Teras',        41, 'Nanem',             30, 2),
   ('Admin - Ofis',          12, 'Ofis Sukulenti',   100, 8),
-  ('Ayşe - Balkon',         43, 'Kekiğim',           50, 4)
+  ('Ayşe - Balkon',         44, 'Kekiğim',           50, 4)
 ) AS v(location_name, species_id, nickname, planted_days_ago, watered_days_ago)
 JOIN locations l ON l.name = v.location_name
 JOIN species   s ON s.id   = v.species_id;

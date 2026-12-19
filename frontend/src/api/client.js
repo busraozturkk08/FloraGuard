@@ -138,6 +138,8 @@ export const adminApi = {
   diagnoses: () => http.get('/diagnoses').then(unwrap),
   // POST /species  veya  PUT /species/:id
   saveSpecies: (id, body) => (id ? http.put(`/species/${id}`, body) : http.post('/species', body)).then(unwrap),
+  // Perenual'dan gelen türü "kontrol edildi" yapar (needs_review: false)
+  reviewSpecies: (id) => http.patch(`/species/${id}/review`).then(unwrap),
   // POST /diseases  veya  PUT /diseases/:id
   saveDisease: (id, body) => (id ? http.put(`/diseases/${id}`, body) : http.post('/diseases', body)).then(unwrap),
   // POST /symptom-diagnosis/symptoms  ve  DELETE /symptom-diagnosis/symptoms/:id

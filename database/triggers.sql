@@ -73,7 +73,7 @@ $$;
 
 DROP TRIGGER IF EXISTS trg_user_plants_refresh_reminder ON user_plants;
 CREATE TRIGGER trg_user_plants_refresh_reminder
-AFTER INSERT OR UPDATE OF last_watered_at, watering_interval_days, is_active, nickname ON user_plants
+AFTER INSERT OR UPDATE OF species_id, last_watered_at, watering_interval_days, is_active, nickname ON user_plants
 FOR EACH ROW
 EXECUTE FUNCTION trg_refresh_watering_reminder();
 

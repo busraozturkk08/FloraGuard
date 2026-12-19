@@ -44,7 +44,8 @@ CREATE TABLE species (
     soil_type              VARCHAR(15)
                            CHECK (soil_type IN ('sandy', 'loamy', 'peaty', 'well_drained', 'orchid_bark')),
     habitat                VARCHAR(10) NOT NULL DEFAULT 'indoor'
-                           CHECK (habitat IN ('indoor', 'outdoor', 'both'))
+                           CHECK (habitat IN ('indoor', 'outdoor', 'both')),
+    needs_review           BOOLEAN NOT NULL DEFAULT FALSE -- Perenual'dan geldi, yönetici henüz kontrol etmedi
 );
 
 -- ===== 4. user_plants =====

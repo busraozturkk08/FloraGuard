@@ -77,6 +77,13 @@ async function updateSpecies(id, body) {
   return updated;
 }
 
+// Yönetici, Perenual'dan gelen türü kontrol ettiğini işaretler
+async function reviewSpecies(id) {
+  const updated = await speciesRepository.markReviewed(parseId(id, 'tür'));
+  if (!updated) throw httpError('Bitki türü bulunamadı.', 404);
+  return updated;
+}
+
 async function getAllSpecies() {
   return speciesRepository.findAllSpecies();
 }
@@ -100,6 +107,7 @@ async function getSpeciesById(id) {
 }
 
 module.exports = {
+  reviewSpecies,
   getAllSpecies,
   getSpeciesById,
   addSpecies,
