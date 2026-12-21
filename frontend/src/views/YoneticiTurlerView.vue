@@ -5,11 +5,13 @@ import { isikMetni, toprakMetni, ortamMetni } from '@/utils/format'
 
 const turler = ref([])
 const q = ref('')
+const sadeceBekleyen = ref(false) // Y-01: yalnızca kontrol bekleyen (Perenual'dan gelen) türler
 const loading = ref(true)
 const error = ref('')
 const duzenlenen = ref(null) // null = yeni tür
 const hata = ref('')
 const mesaj = ref('')
+const kontrolBusy = ref(false)
 const bos = () => ({ common_name: '', scientific_name: '', watering_interval_days: '', light_need: 'medium', min_temp_c: '', care_notes: '', soil_type: '', habitat: 'indoor' })
 const form = ref(bos())
 
@@ -24,10 +26,18 @@ async function yukle() {
     loading.value = false
   }
 }
+const bekleyenSayisi = computed(() => turler.value.filter((t) => t.needs_review).length)
 const gorunen = computed(() => {
   const s = q.value.trim().toLocaleLowerCase('tr-TR')
-  return turler.value.filter((t) => !s || `${t.common_name} ${t.scientific_name}`.toLocaleLowerCase('tr-TR').includes(s))
+  return turler.value.filter(
+    (t) =>
+      (!sadeceBekleyen.value || t.needs_review) &&
+      (!s || `${t.common_name} ${t.scientific_name}`.toLocaleLowerCase('tr-TR').includes(s)),
+  )
 })
+// Seçili türün güncel hâli (liste yenilenince kontrol durumu buradan okunur)
+const secili = computed(() => turler.value.find((t) => t.id === duzenlenen.value) || null)
+
 function sec(t) {
   duzenlenen.value = t.id
   form.value = {
@@ -63,12 +73,33 @@ async function kaydet() {
     hata.value = hataMesaji(e, 'Tür kaydetme')
   }
 }
+
+// PATCH /species/:id/review -> needs_review = false (kayıt değerlerini değiştirmez; önce "Kaydet" ile düzeltme yapılır)
+async function kontrolEdildi() {
+  if (!duzenlenen.value) return
+  hata.value = mesaj.value = ''
+  kontrolBusy.value = true
+  try {
+    await adminApi.reviewSpecies(duzenlenen.value)
+    mesaj.value = 'Tür kontrol edildi olarak işaretlendi.'
+    await yukle()
+  } catch (e) {
+    hata.value = hataMesaji(e, 'Kontrol edildi işaretleme')
+  } finally {
+    kontrolBusy.value = false
+  }
+}
 onMounted(yukle)
 </script>
 
 <template>
   <div class="top">
-    <div><h1>Bitki Türleri</h1><div class="sub">{{ turler.length }} tür kayıtlı.</div></div>
+    <div>
+      <h1>Bitki Türleri</h1>
+      <div class="sub">
+        {{ turler.length }} tür kayıtlı<template v-if="bekleyenSayisi">, {{ bekleyenSayisi }} tanesi kontrol bekliyor</template>.
+      </div>
+    </div>
     <button class="btn" @click="yeni">+ Tür Ekle</button>
   </div>
   <div v-if="loading" class="sub">Yükleniyor…</div>
@@ -76,16 +107,35 @@ onMounted(yukle)
   <div v-else class="grid2">
     <div class="card">
       <input v-model="q" class="inp" type="text" aria-label="Tür ara" placeholder="Tür ara" style="margin-bottom:8px" />
+      <div class="chips" style="margin-bottom:8px">
+        <button class="tab" style="min-height:40px" :class="{ on: !sadeceBekleyen }" @click="sadeceBekleyen = false">Tümü</button>
+        <button class="tab" style="min-height:40px" :class="{ on: sadeceBekleyen }" :aria-pressed="sadeceBekleyen" @click="sadeceBekleyen = true">
+          Kontrol bekleyenler ({{ bekleyenSayisi }})
+        </button>
+      </div>
       <div style="max-height:560px;overflow:auto">
         <div v-for="t in gorunen" :key="t.id" class="row" style="cursor:pointer" @click="sec(t)">
           <div><b>{{ t.common_name }}</b><div class="note">{{ t.scientific_name }}</div></div>
-          <span class="badge" :class="duzenlenen === t.id ? 'g' : 'b'">{{ t.watering_interval_days }} gün</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+            <span v-if="t.needs_review" class="badge o">Kontrol bekliyor</span>
+            <span class="badge" :class="duzenlenen === t.id ? 'g' : 'b'">{{ t.watering_interval_days }} gün</span>
+          </div>
         </div>
-        <div v-if="!gorunen.length" class="sub">Aramana uyan tür yok.</div>
+        <div v-if="!gorunen.length" class="sub">
+          {{ sadeceBekleyen && !q.trim() ? 'Kontrol bekleyen tür yok.' : 'Aramana uyan tür yok.' }}
+        </div>
       </div>
     </div>
     <form class="card" style="display:flex;flex-direction:column;gap:14px" @submit.prevent="kaydet">
       <h2 style="margin:0">{{ duzenlenen ? 'Tür düzenle' : 'Yeni tür' }}</h2>
+
+      <div v-if="secili && secili.needs_review" class="card" style="background:#FEF0DC;border-color:#F3D9AE;color:#8A4B08" role="status">
+        <b>Bu tür kontrol bekliyor.</b>
+        <div style="font-size:14px;margin:4px 0 10px">Perenual'dan otomatik alındı; sulama aralığı ve ışık değerleri yaklaşık olabilir. Gerekirse değerleri düzeltip <b>Kaydet</b>'e bas, sonra işaretle.</div>
+        <button type="button" class="btn" :disabled="kontrolBusy" @click="kontrolEdildi">{{ kontrolBusy ? 'İşaretleniyor…' : 'Kontrol edildi' }}</button>
+      </div>
+      <div v-else-if="secili" class="note">Bu tür kontrol edilmiş ya da elle eklenmiş.</div>
+
       <div class="field"><label for="ad">Ad</label><input id="ad" v-model="form.common_name" class="inp" type="text" /></div>
       <div class="field"><label for="bil">Bilimsel ad</label><input id="bil" v-model="form.scientific_name" class="inp" type="text" /></div>
       <div class="field"><label for="gun">Sulama günü</label><input id="gun" v-model="form.watering_interval_days" class="inp" type="number" min="1" /></div>
