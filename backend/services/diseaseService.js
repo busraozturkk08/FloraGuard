@@ -69,6 +69,14 @@ async function updateDisease(id, body) {
   return updated;
 }
 
+// Bağlı kayıtları veritabanı yönetir: tür/belirti eşleşmeleri ve risk uyarıları silinir (CASCADE),
+// teşhis kayıtları kalır, yalnızca hastalık bağı boşalır (SET NULL).
+async function removeDisease(id) {
+  const deleted = await diseaseRepository.deleteDisease(parseId(id, 'hastalık'));
+  if (!deleted) throw httpError('Hastalık kaydı bulunamadı.', 404);
+  return deleted;
+}
+
 async function getAllDiseases() {
   return diseaseRepository.findAllDiseases();
 }
@@ -96,4 +104,5 @@ module.exports = {
   getDiseaseById,
   addDisease,
   updateDisease,
+  removeDisease,
 };

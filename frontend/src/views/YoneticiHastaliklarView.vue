@@ -3,12 +3,13 @@ import { ref, onMounted } from 'vue'
 import { adminApi, hataMesaji } from '@/api/client'
 
 const liste = ref([])
-const maxNem = ref({}) // hastalık id -> en yüksek nem (eşleşme görünümünden)
 const loading = ref(true)
 const error = ref('')
 const duzenlenen = ref(null)
 const hata = ref('')
 const mesaj = ref('')
+const silOnay = ref(false)
+const siliniyor = ref(false)
 const bos = () => ({ name: '', symptoms: '', treatment: '', risk_min_humidity: '', risk_max_humidity: '', risk_min_temp_c: '', risk_max_temp_c: '' })
 const form = ref(bos())
 
@@ -16,11 +17,7 @@ async function yukle() {
   loading.value = true
   error.value = ''
   try {
-    const [d, sd] = await Promise.all([adminApi.diseases(), adminApi.speciesDiseases()])
-    liste.value = d
-    const m = {}
-    sd.forEach((r) => { if (m[r.disease_id] === undefined) m[r.disease_id] = r.risk_max_humidity })
-    maxNem.value = m
+    liste.value = await adminApi.diseases()
   } catch (e) {
     error.value = e.userMessage
   } finally {
@@ -28,15 +25,17 @@ async function yukle() {
   }
 }
 function sec(d) {
+  silOnay.value = false
   duzenlenen.value = d.id
   form.value = {
     name: d.name, symptoms: d.symptoms || '', treatment: d.treatment || '',
-    risk_min_humidity: d.risk_min_humidity ?? '', risk_max_humidity: maxNem.value[d.id] ?? '',
+    risk_min_humidity: d.risk_min_humidity ?? '', risk_max_humidity: d.risk_max_humidity ?? '',
     risk_min_temp_c: d.risk_min_temp_c ?? '', risk_max_temp_c: d.risk_max_temp_c ?? '',
   }
   hata.value = mesaj.value = ''
 }
 function yeni() {
+  silOnay.value = false
   duzenlenen.value = null
   form.value = bos()
   hata.value = mesaj.value = ''
@@ -62,6 +61,21 @@ async function kaydet() {
     await yukle()
   } catch (e) {
     hata.value = hataMesaji(e, 'Hastalık kaydetme')
+  }
+}
+// Y-02: teşhis kayıtları kalır (hastalık bağı boşalır); eşleşmeler ve risk uyarıları silinir
+async function sil() {
+  hata.value = mesaj.value = ''
+  siliniyor.value = true
+  try {
+    const silinen = await adminApi.removeDisease(duzenlenen.value)
+    yeni()
+    mesaj.value = `${silinen.name} silindi.`
+    await yukle()
+  } catch (e) {
+    hata.value = hataMesaji(e, 'Hastalık silme')
+  } finally {
+    siliniyor.value = false
   }
 }
 onMounted(yukle)
@@ -97,7 +111,16 @@ onMounted(yukle)
       </div>
       <div v-if="hata" class="err" role="alert">{{ hata }}</div>
       <div v-if="mesaj" class="info" role="status">{{ mesaj }}</div>
-      <div style="display:flex;gap:10px"><button class="btn">Kaydet</button><button type="button" class="btn2" @click="yeni">Temizle</button></div>
+      <div style="display:flex;gap:10px"><button class="btn">Kaydet</button><button type="button" class="btn2" @click="yeni">Temizle</button>
+        <button v-if="duzenlenen && !silOnay" type="button" class="btn2" style="margin-left:auto;color:#9B1C14;border-color:#9B1C14" @click="silOnay = true">Sil</button></div>
+      <div v-if="silOnay" class="err" role="alert">
+        <b>Bu hastalık silinsin mi?</b>
+        <div style="margin:4px 0 10px">Tür ve belirti eşleşmeleri ile risk uyarıları da silinir. Geçmiş teşhis kayıtları kalır ama hastalık bağı boşalır. Geri alınamaz.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn2" style="color:#9B1C14;border-color:#9B1C14" :disabled="siliniyor" @click="sil">{{ siliniyor ? 'Siliniyor…' : 'Evet, sil' }}</button>
+          <button type="button" class="btn2" @click="silOnay = false">Vazgeç</button>
+        </div>
+      </div>
     </form>
   </div>
 </template>

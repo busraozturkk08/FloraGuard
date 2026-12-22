@@ -160,7 +160,7 @@ async function kaydet() {
               {{ !disKaynak ? 'Seç' : ekleniyor === s.external_id ? 'Ekleniyor…' : 'Ekle ve seç' }}
             </button>
           </div>
-          <div v-if="!araSonuc.results.length" class="sub">Bulunamadı. Perenual Türkçe ad bilmiyor; Latince adıyla dene, örneğin defne için Laurus nobilis.</div>
+          <div v-if="!araSonuc.results.length" class="sub">Bulunamadı. Perenual Türkçe ad bilmiyor; Latince adıyla dene, örneğin defne için Laurus nobilis. Adını bilmiyorsan <RouterLink to="/bitki-tanima">fotoğrafından tanı</RouterLink>.</div>
           <button v-if="!disKaynak" type="button" class="btn2" style="align-self:flex-start;min-height:36px" :disabled="araniyor" @click="turAra(true)">Aradığım bunlar değil, Perenual'da ara</button>
         </template>
       </div>

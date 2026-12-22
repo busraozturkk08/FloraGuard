@@ -36,9 +36,19 @@ async function updateDisease(req, res, next) {
   }
 }
 
+async function deleteDisease(req, res, next) {
+  try {
+    const data = await diseaseService.removeDisease(req.params.id);
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   createDisease,
   updateDisease,
+  deleteDisease,
   listDiseases,
   getDisease,
 };

@@ -142,6 +142,7 @@ export const adminApi = {
   reviewSpecies: (id) => http.patch(`/species/${id}/review`).then(unwrap),
   // POST /diseases  veya  PUT /diseases/:id
   saveDisease: (id, body) => (id ? http.put(`/diseases/${id}`, body) : http.post('/diseases', body)).then(unwrap),
+  removeDisease: (id) => http.delete(`/diseases/${id}`).then(unwrap),
   // POST /symptom-diagnosis/symptoms  ve  DELETE /symptom-diagnosis/symptoms/:id
   addSymptom: (body) => http.post('/symptom-diagnosis/symptoms', body).then(unwrap),
   removeSymptom: (id) => http.delete(`/symptom-diagnosis/symptoms/${id}`).then(unwrap),

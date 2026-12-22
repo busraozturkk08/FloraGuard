@@ -1,4 +1,5 @@
 const diagnosisRepository = require('../repositories/diagnosisRepository');
+const diseaseRepository = require('../repositories/diseaseRepository');
 const userPlantRepository = require('../repositories/userPlantRepository');
 const ragClient = require('./ragClient');
 const { decodeImage, saveImage } = require('../utils/imageStore');
@@ -127,6 +128,17 @@ async function addDiagnosis(payload, currentUser) {
   }
 
   const ragData = ragResult?.data && typeof ragResult.data === 'object' ? ragResult.data : ragResult;
+
+  // Tanıma Servisi hastalık listesini 10 dakika bellekte tutar; bu arada silinen bir hastalığı
+  // döndürebilir. Listemizde artık yoksa sonuç "tanınamadı" sayılır.
+  if (ragData?.disease_id && !(await diseaseRepository.findDiseaseById(ragData.disease_id))) {
+    Object.assign(ragData, {
+      disease_id: null,
+      disease_name: null,
+      status: 'not_recognized',
+      message: 'Fotoğraftaki sorun sistemimizdeki hastalıklarla eşleşmedi.',
+    });
+  }
 
   const llmRawResult =
     payload.llm_raw_result !== undefined

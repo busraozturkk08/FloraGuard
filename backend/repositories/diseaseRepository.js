@@ -69,10 +69,16 @@ async function updateDisease(id, fields) {
   return rows[0] || null;
 }
 
+async function deleteDisease(id) {
+  const { rows } = await pool.query('DELETE FROM diseases WHERE id = $1 RETURNING id, name', [id]);
+  return rows[0] || null;
+}
+
 module.exports = {
   findAllDiseases,
   findDiseaseById,
   createDisease,
   updateDisease,
+  deleteDisease,
   DISEASE_COLUMNS,
 };

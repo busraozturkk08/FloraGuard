@@ -66,6 +66,5 @@ onMounted(yukle)
         <div v-for="r in enCokTur" :key="r.ad" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>{{ r.ad }}</span><b>{{ r.sayi }}</b></div><div class="bar"><i :style="{ width: r.genislik + '%' }"></i></div></div>
         <div v-if="!enCokTur.length" class="sub">Henüz bitki yok.</div></div>
     </div>
-    <div class="note">Bu sayılar şimdilik tarayıcıda hesaplanıyor. Backend'e istatistik ucu eklenince oradan alınacak.</div>
   </template>
 </template>

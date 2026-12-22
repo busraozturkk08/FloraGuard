@@ -24,6 +24,8 @@ Backend klasöründeki `.env.example` dosyasının bir kopyasını oluşturup ad
 
 15 tablolu, 3NF'e uygun ilişkisel şema. Tüm SQL dosyaları `database/` klasöründedir.
 
+![ER diyagramı](database/ER_diyagrami.png)
+
 ### Kurulum sırası
 Boş bir `floraguard` veritabanında, pgAdmin Query Tool ile sırayla çalıştırın:
 
@@ -209,6 +211,7 @@ Tümü `Authorization: Bearer <token>` ister.
 | PUT | `/api/users/me/password` | Gövde `{ "current_password", "new_password" }` |
 | PATCH | `/api/plants/:id` | Gövde `{ "nickname", "location_id", "watering_interval_days" }`; yalnızca gönderilen alanlar değişir |
 | DELETE | `/api/plants/:id` | Bitkiyi ve bağlı kayıtlarını siler (`CASCADE`) |
+| DELETE | `/api/diseases/:id` | (admin) Hastalığı siler; eşleşmeler ve risk uyarıları da silinir, teşhis kayıtları kalır |
 | GET / POST / DELETE | `/api/disease-symptoms` | (admin) Hastalık-belirti eşleşmeleri. Gövde `{ "disease_id": 1, "symptom_id": 3 }` |
 | GET | `/api/symptom-diagnosis/symptoms` | Belirti listesi |
 | POST | `/api/symptom-diagnosis/diagnose` | Gövde `{ "symptom_ids": [1, 3], "user_plant_id": 3 }` → en olası 3 hastalık |
@@ -218,6 +221,6 @@ Tümü `Authorization: Bearer <token>` ister.
 | GET | `/api/risk/plants/:id/forecast` | Bitki için bugün + 3 gün hastalık riski (Hava → Risk orkestrasyonu) |
 | GET | `/api/risk/species/:id?temperature_c=20&humidity=85` | Tür için verilen hava değerlerinde risk |
 
-`.env` içinde `WEATHER_REFRESH_INTERVAL_MIN=60` verilirse Gateway hava verisini saatte bir kendiliğinden yeniler.
+Gateway açılınca tüm kayıtlı şehirlerin havasını bir kez kaydeder, sonra `WEATHER_REFRESH_INTERVAL_MIN` aralığıyla yeniler (boşsa 60 dakika, `0` ise kapalı). Her kayıt risk uyarısı trigger'ını çalıştırır.
 
 Not: Risk eşikleri ve hava uyarı sınırları genel tarım bilgisine dayalı yaklaşık değerlerdir; teşhis sonuçları tahmindir, kesin botanik karar değildir.

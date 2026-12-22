@@ -314,7 +314,7 @@ async function fotoTeshisEt() {
         <h2>Teşhis geçmişi</h2>
         <div v-for="g in gecmis" :key="g.diagnosis_id" class="row">
           <div>
-            <b v-if="g.status === 'diagnosed'">{{ g.disease_name }}</b>
+            <b v-if="g.status === 'diagnosed'">{{ g.disease_name || 'Silinmiş hastalık' }}</b>
             <b v-else-if="g.status === 'healthy'">Sağlıklı</b>
             <b v-else>Tanınamadı</b>
             <div class="note">{{ teshisKaynak(g.source) }}<template v-if="g.confidence != null"> · %{{ Math.round(g.confidence * 100) }}</template></div>
