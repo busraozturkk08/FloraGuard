@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const http = require('node:http');
 const grpc = require('@grpc/grpc-js');
 
-const { toSpeciesInfo, wateringDays, lightNeed, soilType, minTempC } = require('../src/mapping');
+const { imageFields, toSpeciesInfo, wateringDays, lightNeed, soilType, minTempC } = require('../src/mapping');
 
 const FIR = {
   id: 1, common_name: 'European Silver Fir', scientific_name: ['Abies alba'], watering: 'Frequent',
@@ -54,6 +54,15 @@ test('sulama: aralığın ortalaması, yoksa kelime, o da yoksa null', () => {
   assert.strictEqual(wateringDays({ watering_general_benchmark: { value: '1-2', unit: 'weeks' } }), 11);
   assert.strictEqual(wateringDays({ watering: 'Minimum', watering_general_benchmark: { value: null, unit: 'days' } }), 14);
   assert.strictEqual(wateringDays({ watering: KAPALI }), null);
+});
+
+test('resim: adres ve lisans alınır; ücretsiz planda kapalı resim sayılmaz', () => {
+  const image = { license_name: 'Attribution License', license_url: 'https://creativecommons.org/licenses/by/2.0/', regular_url: 'https://x/a.jpg' };
+  assert.deepStrictEqual(imageFields({ default_image: image }), {
+    image_url: 'https://x/a.jpg', image_license: 'Attribution License', image_license_url: image.license_url,
+  });
+  assert.strictEqual(imageFields({ default_image: { ...image, regular_url: 'https://x/upgrade_access.jpg?a=1' } }).image_url, '');
+  assert.strictEqual(imageFields({ default_image: null }).image_url, '');
 });
 
 test('ışık, toprak ve en düşük sıcaklık tablomuzun değerlerine çevrilir', () => {

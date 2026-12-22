@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { plantsApi } from '@/api/client'
 import { sulamaMetni } from '@/utils/format'
-import AppIcon from '@/components/AppIcon.vue'
+import BitkiResmi from '@/components/BitkiResmi.vue'
 
 const plants = ref([])
 const loading = ref(true)
@@ -59,7 +59,7 @@ onMounted(load)
 
     <div v-if="gorunen.length" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px">
       <RouterLink v-for="p in gorunen" :key="p.user_plant_id" :to="`/bitkilerim/${p.user_plant_id}`" class="card" style="padding:0;overflow:hidden">
-        <div class="plant-img"><AppIcon name="leaf" :size="44" /></div>
+        <BitkiResmi :foto="p.photo_path" :tur-resmi="p.species_image_path" />
         <div style="padding:16px">
           <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
             <b>{{ p.nickname }}</b><span class="badge g">{{ p.location_name }}</span>

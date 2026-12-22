@@ -17,6 +17,10 @@ async function findAllUserPlants() {
       v.planted_at,
       v.last_watered_at,
       v.is_active,
+      v.photo_path,
+      v.species_image_path,
+      v.species_image_credit,
+      v.species_image_source_url,
       fn_next_watering_date(v.user_plant_id) AS next_watering_date
     FROM v_user_plants_detail v
     ORDER BY v.user_plant_id ASC
@@ -42,6 +46,10 @@ async function findUserPlantById(id) {
       v.planted_at,
       v.last_watered_at,
       v.is_active,
+      v.photo_path,
+      v.species_image_path,
+      v.species_image_credit,
+      v.species_image_source_url,
       fn_next_watering_date(v.user_plant_id) AS next_watering_date
     FROM v_user_plants_detail v
     JOIN user_plants up ON up.id = v.user_plant_id
@@ -134,9 +142,21 @@ async function updateUserPlant(id, fields) {
   return rowCount > 0;
 }
 
+// Fotoğraf yolunu değiştirir ve silinebilmesi için eski yolu döner.
+async function replacePhotoPath(id, photoPath) {
+  const { rows } = await pool.query(
+    `UPDATE user_plants up SET photo_path = $2
+     FROM (SELECT id, photo_path FROM user_plants WHERE id = $1 FOR UPDATE) eski
+     WHERE up.id = eski.id
+     RETURNING eski.photo_path AS old_path`,
+    [id, photoPath]
+  );
+  return rows[0] || null;
+}
+
 // Sulama, teşhis, uyarı ve hatırlatma kayıtları ON DELETE CASCADE ile birlikte silinir.
 async function deleteUserPlant(id) {
-  const { rows } = await pool.query('DELETE FROM user_plants WHERE id = $1 RETURNING id, nickname', [id]);
+  const { rows } = await pool.query('DELETE FROM user_plants WHERE id = $1 RETURNING id, nickname, photo_path', [id]);
   return rows[0] || null;
 }
 
@@ -147,6 +167,7 @@ async function findLocationForMove(locationId) {
 }
 
 module.exports = {
+  replacePhotoPath,
   updateUserPlant,
   deleteUserPlant,
   findLocationForMove,

@@ -24,7 +24,10 @@ async function findAllSpecies() {
       care_notes,
       soil_type,
       habitat,
-      needs_review
+      needs_review,
+      image_path,
+      image_credit,
+      image_source_url
     FROM species
     ORDER BY id ASC
   `;
@@ -44,7 +47,10 @@ async function findSpeciesById(id) {
       care_notes,
       soil_type,
       habitat,
-      needs_review
+      needs_review,
+      image_path,
+      image_credit,
+      image_source_url
     FROM species
     WHERE id = $1
   `;
@@ -62,9 +68,11 @@ async function findSpeciesByCommonName(commonName) {
   return rows[0] || null;
 }
 
-// needs_review SPECIES_COLUMNS içinde değildir: istek gövdesinden değil, yalnızca kodun kendisinden gelir
+// Bu alanlar SPECIES_COLUMNS içinde değildir: istek gövdesinden değil, yalnızca kodun kendisinden gelir
+const INTERNAL_COLUMNS = ['needs_review', 'image_path', 'image_credit', 'image_source_url'];
+
 async function createSpecies(fields) {
-  const columns = [...SPECIES_COLUMNS, 'needs_review'].filter((c) => fields[c] !== undefined);
+  const columns = [...SPECIES_COLUMNS, ...INTERNAL_COLUMNS].filter((c) => fields[c] !== undefined);
   const placeholders = columns.map((_, i) => `$${i + 1}`).join(', ');
   const query = `
     INSERT INTO species (${columns.join(', ')})
@@ -82,12 +90,23 @@ async function updateSpecies(id, fields) {
   return rows[0] || null;
 }
 
+async function setImageIfMissing(id, { image_path, image_credit, image_source_url }) {
+  const { rows } = await pool.query(
+    `UPDATE species SET image_path = $2, image_credit = $3, image_source_url = $4
+     WHERE id = $1 AND image_path IS NULL
+     RETURNING *`,
+    [id, image_path, image_credit, image_source_url]
+  );
+  return rows[0] || null;
+}
+
 async function markReviewed(id) {
   const { rows } = await pool.query('UPDATE species SET needs_review = FALSE WHERE id = $1 RETURNING *', [id]);
   return rows[0] || null;
 }
 
 module.exports = {
+  setImageIfMissing,
   markReviewed,
   findAllSpecies,
   findSpeciesById,

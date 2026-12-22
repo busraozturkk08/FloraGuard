@@ -1,4 +1,5 @@
 const userPlantRepository = require('../repositories/userPlantRepository');
+const { decodeImage, saveImage, deleteImage } = require('../utils/imageStore');
 const { httpError, parsePositiveId, getOwnedPlant } = require('./plantAccess');
 
 function extractUserId(user) {
@@ -199,10 +200,41 @@ async function removeUserPlant(id, currentUser) {
   await getOwnedPlant(numericId, currentUser);
   const deleted = await userPlantRepository.deleteUserPlant(numericId);
   if (!deleted) throw httpError('Kullanıcı bitkisi bulunamadı.', 404);
-  return deleted;
+  await deleteImage(deleted.photo_path);
+  return { id: deleted.id, nickname: deleted.nickname };
+}
+
+// B-05: bitkinin fotoğrafı. Yeni fotoğraf eskisinin yerine geçer, eski dosya silinir.
+async function setPlantPhoto(id, payload, currentUser) {
+  const numericId = parsePositiveId(id, 'bitki ID');
+  await getOwnedPlant(numericId, currentUser);
+  const photoPath = await saveImage(decodeImage(payload?.image_base64));
+  await swapPhoto(numericId, photoPath);
+  return userPlantRepository.findUserPlantById(numericId);
+}
+
+async function removePlantPhoto(id, currentUser) {
+  const numericId = parsePositiveId(id, 'bitki ID');
+  await getOwnedPlant(numericId, currentUser);
+  await swapPhoto(numericId, null);
+  return userPlantRepository.findUserPlantById(numericId);
+}
+
+async function swapPhoto(plantId, newPath) {
+  let replaced;
+  try {
+    replaced = await userPlantRepository.replacePhotoPath(plantId, newPath);
+    if (!replaced) throw httpError('Kullanıcı bitkisi bulunamadı.', 404);
+  } catch (error) {
+    await deleteImage(newPath);
+    throw error;
+  }
+  await deleteImage(replaced.old_path);
 }
 
 module.exports = {
+  setPlantPhoto,
+  removePlantPhoto,
   updateUserPlant,
   removeUserPlant,
   getAllUserPlants,

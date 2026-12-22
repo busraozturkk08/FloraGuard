@@ -54,7 +54,27 @@ async function deletePlant(req, res, next) {
   }
 }
 
+async function setPlantPhoto(req, res, next) {
+  try {
+    const data = await userPlantService.setPlantPhoto(req.params.id, req.body, req.user);
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function deletePlantPhoto(req, res, next) {
+  try {
+    const data = await userPlantService.removePlantPhoto(req.params.id, req.user);
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
+  setPlantPhoto,
+  deletePlantPhoto,
   updatePlant,
   deletePlant,
   listPlants,

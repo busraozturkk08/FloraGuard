@@ -3,7 +3,8 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { plantsApi, speciesApi, speciesDiseasesApi, riskApi, diagnosisApi, wateringApi } from '@/api/client'
 import { sulamaMetni, isikMetni, kisaTarih, teshisKaynak, toprakMetni, ortamMetni } from '@/utils/format'
-import AppIcon from '@/components/AppIcon.vue'
+import { fotoKucult } from '@/utils/foto'
+import BitkiResmi from '@/components/BitkiResmi.vue'
 import SulamaFormu from '@/components/SulamaFormu.vue'
 
 const route = useRoute()
@@ -23,6 +24,8 @@ const actionError = ref('')
 const busy = ref(false)
 const sulamaFormu = ref(false)
 const silOnay = ref(false)
+const fotoBusy = ref(false)
+const fotoHata = ref('')
 
 async function loadPlant() {
   plant.value = await plantsApi.get(id.value)
@@ -94,6 +97,28 @@ async function sulandi(veri) {
   }
 }
 
+// B-05: bitkinin kendi fotoğrafı
+async function fotoSec(e) {
+  const f = e.target.files?.[0]
+  e.target.value = '' // aynı dosya yeniden seçilebilsin
+  fotoHata.value = ''
+  if (!f) return
+  if (!['image/jpeg', 'image/png'].includes(f.type)) return (fotoHata.value = 'Yalnızca JPG veya PNG fotoğraf yükleyebilirsin.')
+  await fotoIslem(async () => plantsApi.setPhoto(id.value, await fotoKucult(f)))
+}
+const fotoKaldir = () => fotoIslem(() => plantsApi.removePhoto(id.value))
+async function fotoIslem(islem) {
+  fotoHata.value = ''
+  fotoBusy.value = true
+  try {
+    plant.value = await islem()
+  } catch (e) {
+    fotoHata.value = e.userMessage || 'Fotoğraf kaydedilemedi.'
+  } finally {
+    fotoBusy.value = false
+  }
+}
+
 async function sil() {
   busy.value = true
   actionError.value = ''
@@ -148,8 +173,17 @@ onMounted(load)
     <div class="grid2">
       <div class="col2">
         <div class="card" style="padding:0;overflow:hidden">
-          <div class="plant-img" style="height:200px"><AppIcon name="leaf" :size="56" /></div>
+          <BitkiResmi
+            :foto="plant.photo_path" :tur-resmi="plant.species_image_path" :kaynak="plant.species_image_credit"
+            :kaynak-url="plant.species_image_source_url" :alt="plant.nickname" :yukseklik="240" :simge="56" :kenar-bosluk="16"
+          />
           <div style="padding:16px">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+              <label for="bfoto" class="btn2" style="cursor:pointer;min-height:36px">{{ fotoBusy ? 'Kaydediliyor…' : plant.photo_path ? 'Fotoğrafı değiştir' : 'Fotoğraf ekle' }}</label>
+              <input id="bfoto" type="file" accept="image/jpeg,image/png" :disabled="fotoBusy" style="position:absolute;opacity:0;width:1px;height:1px" @change="fotoSec" />
+              <button v-if="plant.photo_path" type="button" class="btn2" style="min-height:36px" :disabled="fotoBusy" @click="fotoKaldir">Fotoğrafı kaldır</button>
+            </div>
+            <div v-if="fotoHata" class="err" role="alert" style="margin-bottom:8px">{{ fotoHata }}</div>
             <div class="row"><span>Sonraki sulama</span><span class="badge" :class="sulamaMetni(plant.next_watering_date).cls">{{ sulamaMetni(plant.next_watering_date).text }}</span></div>
             <div class="row"><span>Sulama sıklığı</span><b>{{ plant.watering_interval_days }} günde bir</b></div>
             <div class="row"><span>Son sulama</span><b>{{ plant.last_watered_at ? kisaTarih(plant.last_watered_at) : 'Henüz sulanmadı' }}</b></div>

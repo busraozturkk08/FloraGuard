@@ -27,7 +27,11 @@ SELECT up.id AS user_plant_id,
        up.planted_at,
        up.last_watered_at,
        up.is_active,
-       s.watering_interval_days AS species_watering_interval_days
+       s.watering_interval_days AS species_watering_interval_days,
+       up.photo_path,
+       s.image_path AS species_image_path,
+       s.image_credit AS species_image_credit,
+       s.image_source_url AS species_image_source_url
 FROM user_plants up
 JOIN species s ON s.id = up.species_id
 JOIN locations l ON l.id = up.location_id

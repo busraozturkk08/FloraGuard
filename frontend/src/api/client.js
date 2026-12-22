@@ -37,6 +37,9 @@ http.interceptors.response.use(
   },
 )
 
+// Gateway'in sunduğu dosyanın tam adresi: "uploads/x.jpg" -> "http://localhost:3000/uploads/x.jpg"
+export const dosyaAdresi = (yol) => `${http.defaults.baseURL.replace(/\/api\/?$/, '')}/${yol}`
+
 // Backend cevapları { success, data } biçiminde; data'yı çıkarır
 const unwrap = (res) => res.data?.data ?? res.data
 
@@ -53,6 +56,9 @@ export const plantsApi = {
   // PATCH /plants/:id  { nickname?, location_id?, watering_interval_days? }
   update: (id, body) => http.patch(`/plants/${id}`, body).then(unwrap),
   remove: (id) => http.delete(`/plants/${id}`).then(unwrap),
+  // B-05: bitkinin fotoğrafı; güncel bitkiyi döner
+  setPhoto: (id, image_base64) => http.put(`/plants/${id}/photo`, { image_base64 }, { timeout: 60000 }).then(unwrap),
+  removePhoto: (id) => http.delete(`/plants/${id}/photo`).then(unwrap),
   updateInterval: (id, days) => http.patch(`/plants/${id}`, { watering_interval_days: days }).then(unwrap),
   list: () => http.get('/plants').then(unwrap),
   create: (payload) => http.post('/plants', payload).then(unwrap),
@@ -63,8 +69,8 @@ export const speciesApi = {
   list: () => http.get('/species').then(unwrap),
   // T-03: önce veritabanında arar, yoksa Perenual'a sorar. { source: 'database' | 'perenual' | 'mock', results }
   search: (q, external = false) => http.get('/species/search', { params: { q, ...(external ? { external: 1 } : {}) } }).then(unwrap),
-  // Perenual'daki türü kataloğumuza ekler. { created, source, species }
-  import: (external_id) => http.post('/species/import', { external_id }).then(unwrap),
+  // Perenual'daki türü kataloğumuza ekler; resmi de indirdiği için süre uzun. { created, source, species }
+  import: (external_id) => http.post('/species/import', { external_id }, { timeout: 45000 }).then(unwrap),
 }
 
 export const locationsApi = {

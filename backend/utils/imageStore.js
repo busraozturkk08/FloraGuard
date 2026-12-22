@@ -47,4 +47,14 @@ async function saveImage({ buffer, ext }) {
   return `uploads/${fileName}`; // veritabanına yazılan göreli yol; /uploads altında sunulur
 }
 
-module.exports = { decodeImage, saveImage, UPLOAD_DIR, MAX_BYTES };
+// Yalnızca uploads klasöründeki dosyayı siler; dosya zaten yoksa ya da silinemezse işlem durmaz.
+async function deleteImage(storedPath) {
+  if (typeof storedPath !== 'string' || !storedPath.startsWith('uploads/')) return;
+  try {
+    await fs.unlink(path.join(UPLOAD_DIR, path.basename(storedPath)));
+  } catch (error) {
+    if (error.code !== 'ENOENT') console.warn('[görsel] Silinemedi:', error.message);
+  }
+}
+
+module.exports = { decodeImage, saveImage, deleteImage, UPLOAD_DIR, MAX_BYTES };

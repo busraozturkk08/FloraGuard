@@ -12,5 +12,8 @@ router.get('/:id', userPlantController.getPlant);
 router.post('/', userPlantController.createPlant);
 router.patch('/:id', userPlantController.updatePlant);
 router.delete('/:id', userPlantController.deletePlant);
+// Bitki fotoğrafı (B-05)
+router.put('/:id/photo', userPlantController.setPlantPhoto);
+router.delete('/:id/photo', userPlantController.deletePlantPhoto);
 
 module.exports = router;

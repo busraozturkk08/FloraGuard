@@ -3,6 +3,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { speciesApi, locationsApi, plantsApi } from '@/api/client'
+import BitkiResmi from '@/components/BitkiResmi.vue'
 import { isikMetni, toprakMetni, ortamMetni } from '@/utils/format'
 
 const auth = useAuthStore()
@@ -53,7 +54,9 @@ async function turSec(s) {
   ekleniyor.value = s.external_id
   try {
     const r = await speciesApi.import(s.external_id)
-    if (!species.value.some((x) => x.id === r.species.id)) species.value.push(r.species)
+    const i = species.value.findIndex((x) => x.id === r.species.id)
+    if (i < 0) species.value.push(r.species)
+    else species.value[i] = r.species // resmi yeni tamamlanmış olabilir
     speciesId.value = r.species.id
     eklendi.value = r.created ? `${r.species.common_name} tür listesine eklendi.` : `${r.species.common_name} zaten listede, seçildi.`
     araAcik.value = false
@@ -206,6 +209,10 @@ async function kaydet() {
     <div class="card">
       <h2>Tür bilgisi</h2>
       <template v-if="tur">
+        <BitkiResmi
+          v-if="tur.image_path" :tur-resmi="tur.image_path" :kaynak="tur.image_credit" :kaynak-url="tur.image_source_url"
+          :alt="tur.common_name" :yukseklik="200" style="margin:0 0 12px"
+        />
         <div style="font-weight:600">{{ tur.common_name }}</div>
         <div class="sub" style="margin-bottom:8px">{{ tur.scientific_name }}</div>
         <div class="row"><span>Işık</span><b>{{ isikMetni[tur.light_need] || tur.light_need }}</b></div>

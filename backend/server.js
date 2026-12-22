@@ -26,13 +26,16 @@ const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 app.use(cors());
-// Fotoğraf alan iki uç büyük gövde (base64 görsel) kabul eder; diğer tüm uçlar varsayılan 100 KB sınırında kalır.
+// Fotoğraf alan uçlar büyük gövde (base64 görsel) kabul eder; diğer tüm uçlar varsayılan 100 KB sınırında kalır.
 const photoJson = express.json({ limit: '8mb' });
 app.use('/api/diagnoses', photoJson);
 app.use('/api/identifications', photoJson);
+app.use('/api/plants/:id/photo', photoJson);
 app.use(express.json());
 // Kaydedilen fotoğraflar (dosya adları rastgele UUID; tahmin edilemez)
 app.use('/uploads', express.static(path.join(__dirname, 'uploads'), { fallthrough: false }));
+// Hazır türlerin resimleri (repoda durur; kaynak ve lisanslar: species-images/KAYNAKLAR.md)
+app.use('/species-images', express.static(path.join(__dirname, 'species-images'), { fallthrough: false }));
 
 app.get('/health', async (req, res) => {
   try {

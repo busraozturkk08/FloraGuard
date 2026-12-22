@@ -16,6 +16,27 @@ export const dosyaOku = (file) =>
     r.readAsDataURL(file)
   })
 
+// Bitki fotoğrafını yüklemeden önce küçültür: telefon fotoğrafları 5 MB sınırını aşabilir.
+// Yeniden çizildiği için fotoğraftaki konum (GPS) bilgisi de sunucuya gitmez.
+export async function fotoKucult(file, enFazla = 1200) {
+  let resim
+  try {
+    resim = await createImageBitmap(file)
+  } catch {
+    throw Object.assign(new Error(), { userMessage: 'Fotoğraf açılamadı. Başka bir JPG ya da PNG dene.' })
+  }
+  const oran = Math.min(1, enFazla / Math.max(resim.width, resim.height))
+  const tuval = document.createElement('canvas')
+  tuval.width = Math.max(1, Math.round(resim.width * oran))
+  tuval.height = Math.max(1, Math.round(resim.height * oran))
+  const c = tuval.getContext('2d')
+  c.fillStyle = '#fff' // saydam PNG'de arka plan siyah çıkmasın
+  c.fillRect(0, 0, tuval.width, tuval.height)
+  c.drawImage(resim, 0, 0, tuval.width, tuval.height)
+  resim.close()
+  return tuval.toDataURL('image/jpeg', 0.85)
+}
+
 // Gateway'in kaydettiği satırdaki ham servis cevabını (llm_raw_result) açar
 export function ragVeri(satir) {
   let raw = satir?.llm_raw_result

@@ -48,4 +48,7 @@ message SpeciesInfo {
   optional int32 min_temp_c     = 8; // yoksa bilinmiyor (0 gerçek bir değerdir)
   string care_notes             = 9;
   string source                 = 10; // "perenual" ya da "mock"
+  string image_url              = 11; // boş = resim yok; adres 24 saat geçerlidir, dosya hemen indirilmelidir
+  string image_license          = 12;
+  string image_license_url      = 13;
 }

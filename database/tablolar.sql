@@ -45,7 +45,10 @@ CREATE TABLE species (
                            CHECK (soil_type IN ('sandy', 'loamy', 'peaty', 'well_drained', 'orchid_bark')),
     habitat                VARCHAR(10) NOT NULL DEFAULT 'indoor'
                            CHECK (habitat IN ('indoor', 'outdoor', 'both')),
-    needs_review           BOOLEAN NOT NULL DEFAULT FALSE -- Perenual'dan geldi, yönetici henüz kontrol etmedi
+    needs_review           BOOLEAN NOT NULL DEFAULT FALSE, -- Perenual'dan geldi, yönetici henüz kontrol etmedi
+    image_path             VARCHAR(255), -- tür resminin dosya yolu
+    image_credit           VARCHAR(255), -- resmin yazarı ve lisansı
+    image_source_url       VARCHAR(500)  -- resmin kaynak ya da lisans sayfası
 );
 
 -- ===== 4. user_plants =====
@@ -59,6 +62,7 @@ CREATE TABLE user_plants (
     watering_interval_days INT
                            CHECK (watering_interval_days IS NULL OR watering_interval_days > 0),
     is_active              BOOLEAN NOT NULL DEFAULT TRUE,
+    photo_path             VARCHAR(255), -- kullanıcının yüklediği fotoğraf (B-05)
     created_at             TIMESTAMP NOT NULL DEFAULT NOW()
 );
 

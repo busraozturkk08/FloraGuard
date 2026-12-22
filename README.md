@@ -42,6 +42,7 @@ Boş bir `floraguard` veritabanında, pgAdmin Query Tool ile sırayla çalışt�
 | 9 | `seed_ek.sql` | Teşhis, bitki tanıma ve risk uyarısı örnek verisi |
 | 10 | `seed_ek2.sql` | Toprak tipleri, hatırlatmalar, hastalık İngilizce adları, belirtiler, API anahtarları |
 | 11 | `migration_belirti_teshisi.sql` | Belirtiyle teşhis için `diagnoses` tablosuna `source` (photo/symptom) alanı; belirtili teşhiste fotoğraf zorunlu değil |
+| 12 | `migration_fotograflar.sql` | Hazır türlerin resimleri. Kurulu veritabanında da bir kez çalıştırılır: resim alanlarını kendisi ekler |
 | - | `migration_tur_kontrol.sql` | Yalnızca eskiden kurulmuş veritabanları için: `species.needs_review` alanını ekler, örnek bitkilerin karışmış türlerini düzeltir |
 | - | `rapor_sorgulari.sql` | Örnek rapor sorguları (isteğe bağlı, sadece okur) |
 
@@ -146,6 +147,12 @@ Hazır API'ler: **Open-Meteo** (anahtar gerekmez; tahminler 30 dakika önbellekt
 #### Listede olmayan tür (T-03)
 Bitki Ekle ekranında "Türüm listede yok" ile aranır: önce `species` tablosuna, sonuç yoksa Bilgi Servisi üzerinden Perenual'a bakılır. Kullanıcının seçtiği tür `species` tablosuna kaydedilir, sonraki aramalarda veritabanından gelir. Bu türler `needs_review = true` ile eklenir: kullanıcı hemen kullanır, yönetici değerleri sonradan kontrol eder. `backend/.env` içinde `PERENUAL_API_KEY` boşsa servis 2 örnek türle **sahte modda** çalışır. Perenual'ın sulama ya da ışık bilgisini vermediği türler eklenmez.
 
+#### Bitki resimleri (B-05)
+Ekranda önce kullanıcının yüklediği fotoğraf, yoksa türün resmi, o da yoksa yaprak simgesi görünür.
+- **Hazır 50 tür:** resimler `backend/species-images/` içinde repodadır (Wikimedia Commons; yazar ve lisanslar [KAYNAKLAR.md](backend/species-images/KAYNAKLAR.md) dosyasında).
+- **Perenual'dan eklenen tür:** resim, tür eklenirken Gateway tarafından indirilir, çünkü Perenual'ın verdiği adres 24 saat geçerlidir. Ücretsiz planda her türün resmi yoktur.
+- **Kullanıcının fotoğrafı:** `backend/uploads/` içine kaydedilir, repoya girmez.
+
 #### Tanıma Servisi (Plant.id) sözleşmesi
 - `POST /identify` ve `POST /diagnose` (eski adlarıyla `/api/rag/identify`, `/api/rag/diagnose` de çalışır). Gövde: `{ "image_base64": "<base64 ya da data:image/...;base64,...>" }`
 - Cevap `{ success, data }`; `data` içinde:
@@ -210,6 +217,7 @@ Tümü `Authorization: Bearer <token>` ister.
 | PUT | `/api/users/me` | Gövde `{ "full_name", "email", "current_password" }` |
 | PUT | `/api/users/me/password` | Gövde `{ "current_password", "new_password" }` |
 | PATCH | `/api/plants/:id` | Gövde `{ "nickname", "location_id", "watering_interval_days" }`; yalnızca gönderilen alanlar değişir |
+| PUT / DELETE | `/api/plants/:id/photo` | Bitkinin fotoğrafını yükler (gövde `{ "image_base64" }`, JPEG/PNG, en fazla 5 MB) ya da kaldırır |
 | DELETE | `/api/plants/:id` | Bitkiyi ve bağlı kayıtlarını siler (`CASCADE`) |
 | DELETE | `/api/diseases/:id` | (admin) Hastalığı siler; eşleşmeler ve risk uyarıları da silinir, teşhis kayıtları kalır |
 | GET / POST / DELETE | `/api/disease-symptoms` | (admin) Hastalık-belirti eşleşmeleri. Gövde `{ "disease_id": 1, "symptom_id": 3 }` |

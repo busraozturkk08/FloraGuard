@@ -46,6 +46,14 @@ function minTempC(raw) {
   return Math.round(((-60 + 10 * (zone - 1) - 32) * 5) / 9);
 }
 
+// Ücretsiz planda kapalı resimlerin yerine Perenual "upgrade_access.jpg" gönderir; o resim sayılmaz.
+function imageFields(raw) {
+  const image = raw.default_image || {};
+  const url = text(image.regular_url) || text(image.original_url);
+  if (!url || /upgrade_access/i.test(url)) return { image_url: '', image_license: '', image_license_url: '' };
+  return { image_url: url, image_license: text(image.license_name), image_license_url: text(image.license_url) };
+}
+
 function toSummary(raw) {
   return {
     external_id: raw.id,
@@ -73,10 +81,11 @@ function toSpeciesInfo(raw, source) {
         ? 'Örnek (demo) veridir, gerçek bakım bilgisi değildir.'
         : "Perenual'dan otomatik alındı; sulama aralığı ve ışık yaklaşık değerlerdir.",
     source,
+    ...imageFields(raw),
   };
   const minTemp = minTempC(raw);
   if (minTemp !== undefined) info.min_temp_c = minTemp;
   return info;
 }
 
-module.exports = { toSummary, toSpeciesInfo, wateringDays, lightNeed, soilType, minTempC };
+module.exports = { imageFields, toSummary, toSpeciesInfo, wateringDays, lightNeed, soilType, minTempC };
