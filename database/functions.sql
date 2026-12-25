@@ -1,5 +1,5 @@
 -- =====================================================
--- FloraGuard - Kullanıcı Tanımlı Fonksiyonlar (3 adet)
+-- FloraGuard - Kullanıcı Tanımlı Fonksiyonlar (4 adet)
 -- Tekrar çalıştırılabilir: CREATE OR REPLACE kullanıldı
 -- =====================================================
 

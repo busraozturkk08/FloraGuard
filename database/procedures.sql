@@ -1,5 +1,5 @@
 -- =====================================================
--- FloraGuard - Stored Procedure'ler (2 adet)
+-- FloraGuard - Stored Procedure'ler (3 adet)
 -- Tekrar çalıştırılabilir: CREATE OR REPLACE kullanıldı
 -- =====================================================
 
