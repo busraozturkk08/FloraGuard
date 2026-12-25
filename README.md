@@ -232,3 +232,84 @@ Tümü `Authorization: Bearer <token>` ister.
 Gateway açılınca tüm kayıtlı şehirlerin havasını bir kez kaydeder, sonra `WEATHER_REFRESH_INTERVAL_MIN` aralığıyla yeniler (boşsa 60 dakika, `0` ise kapalı). Her kayıt risk uyarısı trigger'ını çalıştırır.
 
 Not: Risk eşikleri ve hava uyarı sınırları genel tarım bilgisine dayalı yaklaşık değerlerdir; teşhis sonuçları tahmindir, kesin botanik karar değildir.
+
+## Arayüz (Vue.js)
+
+FloraGuard'ın sunum katmanı. Arayüz servislere doğrudan değil, yalnızca Gateway (`http://localhost:3000/api`) üzerinden ulaşır. Backend'e giden tüm istekler tek dosyadan geçer: `frontend/src/api/client.js`.
+
+### Teknolojiler
+| Parça | Kullanılan |
+|---|---|
+| Çatı | Vue 3 + Vite (JavaScript) |
+| Durum yönetimi | Pinia (`stores/auth.js`, `stores/bildirim.js`) |
+| Sayfa yönlendirme | Vue Router (giriş ve rol koruması dahil) |
+| HTTP | Axios |
+| Stil | Düz CSS (`assets/main.css`, `assets/takvim.css`) |
+| Çalışma adresi | `http://localhost:5173` |
+
+### Kurulum ve çalıştırma
+Gereksinim: Node.js 22.18 ya da üstü. Backend ve servisler açık olmalıdır (kök klasörde `npm run dev` hepsini birlikte başlatır).
+
+```bash
+cd frontend
+npm install
+npm run dev      # geliştirme: http://localhost:5173
+npm run build    # üretim derlemesi (dist/)
+```
+
+Gateway adresi varsayılan olarak `http://localhost:3000/api`'dir. Değiştirmek için `frontend/.env.example` dosyasını `.env` adıyla kopyalayıp `VITE_API_URL` değerini düzenleyin.
+
+### Klasör yapısı
+```
+frontend/
+├── index.html
+├── public/favicon.svg
+└── src/
+    ├── main.js, App.vue
+    ├── assets/        main.css (genel stiller), takvim.css (sulama takvimi)
+    ├── api/client.js  Backend'e açılan tek kapı (tüm uç adresleri burada)
+    ├── stores/        auth.js (giriş, token, rol), bildirim.js (bildirim zili)
+    ├── router/        rotalar, giriş ve rol koruması, 404, sekme başlığı
+    ├── layouts/       AppLayout.vue (sol menü + üst çubuk)
+    ├── components/    AppIcon, AuthShell, SideNav, TopBar, SulamaFormu
+    ├── utils/         format.js (tarih ve metin yardımcıları), foto.js (fotoğraf kontrolü)
+    └── views/         Her ekran bir dosya
+```
+
+### Roller ve menü
+| Rol | Gördüğü ekranlar |
+|---|---|
+| Misafir | Ana Sayfa (tanıtım), Giriş, Kayıt |
+| Kullanıcı | Ana Sayfa, Bitkilerim, Sulama Takvimi, Hava Durumu, Teşhis, Bitki Tanıma, Profil |
+| Yönetici | Ana Sayfa, Bitki Türleri, Hastalıklar, Belirtiler, Eşleşmeler, İstatistikler, Profil |
+
+Yetkisiz bir sayfaya girilirse Ana Sayfa'ya, giriş yoksa Giriş sayfasına yönlendirilir (Y-05, güvenlik gereksinimi).
+
+### Ekranlar ve gereksinimler
+| Ekran | Yol | 
+|---|---|
+| Giriş, Kayıt | `/giris`, `/kayit` | 
+| Ana Sayfa | `/` | 
+| Bitkilerim (kartlar, arama, konum filtresi) | `/bitkilerim` |
+| Bitki Ekle (Perenual ile tür arama dahil) | `/bitkilerim/yeni` | 
+| Bitki Detay | `/bitkilerim/:id` | 
+| Bitki Düzenle, Bitki Sil | `/bitkilerim/:id/duzenle` | 
+| Sulama Takvimi | `/sulama-takvimi` | 
+| Hava Durumu | `/hava` | 
+| Teşhis (belirtiyle ve fotoğrafla) | `/teshis` | 
+| Bitki Tanıma | `/bitki-tanima` | 
+| Arama (üst çubuk) | `/ara` |
+| Bildirim zili | üst çubuk | 
+| Profil, şifre değiştirme | `/profil` |
+| Yönetici: Bitki Türleri (kontrol bekleyenler dahil) | `/yonetici/turler` |
+| Yönetici: Hastalıklar, Belirtiler | `/yonetici/hastaliklar`, `/yonetici/belirtiler` | 
+| Yönetici: Eşleşmeler (tür-hastalık, hastalık-belirti) | `/yonetici/eslesmeler` | 
+| Yönetici: İstatistikler | `/yonetici/istatistikler` |
+
+### Hata ve yedek davranışları
+- Tüm hata mesajları Türkçedir. Oturum süresi dolarsa Giriş sayfasına yönlendirilir ve bilgi mesajı gösterilir.
+- Dış servis yanıt vermezse sayfa çökmez, bilgi bandı ve "Tekrar dene" butonu çıkar. Hava servisi kapalıyken normal sulama takvimi gösterilir (H-05). Fotoğraf servisi kapalıyken belirtiyle teşhise geçilebilir (D-07).
+- Teşhis ve risk sonuçlarında "tahmindir, kesin karar değildir" notu yer alır.
+- Plant.id ya da Perenual API anahtarı yoksa servisler örnek (demo) veriyle çalışır ve arayüz "Bu sonuç örnek (demo) veridir" bandını gösterir.
+- Arayüz telefon ve bilgisayar ekranına uyumludur. Dar ekranda sol menü alt menü çubuğuna dönüşür.
+
